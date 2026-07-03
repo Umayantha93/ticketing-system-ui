@@ -19,6 +19,24 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+// Handle 401 errors globally
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401 && typeof window !== 'undefined') {
+      // Clear auth data
+      localStorage.removeItem('auth_token');
+      localStorage.removeItem('auth_user');
+      
+      // Redirect to login if not already there
+      if (!window.location.pathname.includes('/login')) {
+        window.location.href = '/login';
+      }
+    }
+    return Promise.reject(error);
+  }
+);
+
 // ─── Auth ────────────────────────────────────────────────────────────────────
 
 export const authApi = {
@@ -116,6 +134,16 @@ export const adminApi = {
     total_seats: number;
     layout_type: '2x2' | '2x1';
   }) => api.post('/admin/register-bus', data),
+};
+
+// ─── Tickets ─────────────────────────────────────────────────────────────────
+
+export const ticketApi = {
+  getTicket: (bookingId: number) =>
+    api.get(`/tickets/${bookingId}`),
+
+  resendTicket: (bookingId: number) =>
+    api.post(`/tickets/${bookingId}/resend`),
 };
 
 export default api;
