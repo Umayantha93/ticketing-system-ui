@@ -1,0 +1,142 @@
+export type UserRole = 'passenger' | 'bus_owner' | 'admin';
+
+export interface User {
+  id: number;
+  name: string;
+  email: string;
+  phone_number: string;
+  role: UserRole;
+}
+
+export interface Bus {
+  id: number;
+  user_id: number;
+  bus_number_plate: string;
+  model: string;
+  total_seats: number;
+  layout_type: '2x2' | '2x1';
+  status: 'active' | 'inactive';
+  bus_owner?: User;
+}
+
+export interface Schedule {
+  id: number;
+  bus_id: number;
+  departure_time: string;
+  estimated_arrival_time: string;
+  origin: string;
+  destination: string;
+  price: number;
+  bus?: Bus;
+}
+
+export type SeatStatus = 'available' | 'reserved' | 'booked';
+
+export interface TripSeat {
+  id: number;
+  trip_id: number;
+  seat_number: string;
+  status: SeatStatus;
+}
+
+export type TripStatus = 'scheduled' | 'completed' | 'cancelled';
+
+export interface Trip {
+  id: number;
+  schedule_id: number;
+  departure_date: string;
+  status: TripStatus;
+  schedule?: Schedule;
+  seats?: TripSeat[];
+}
+
+export interface Booking {
+  id: number;
+  user_id: number;
+  trip_id: number;
+  ticket_reference: string;
+  ticket_count: number;
+  total_price: number;
+  status: string;
+  payment_method: string;
+  payment_status: string;
+  created_at?: string;
+  trip?: Trip;
+  seats?: TripSeat[];
+  passenger?: User;
+}
+
+export interface AuthState {
+  user: User | null;
+  token: string | null;
+  isAuthenticated: boolean;
+  isLoading: boolean;
+}
+
+// Dashboard types
+export interface OwnerStats {
+  total_trips: number;
+  total_bookings: number;
+  total_revenue: number;
+  weekly_income: WeeklyIncome[];
+  monthly_income: MonthlyIncome[];
+  recent_bookings: Booking[];
+  buses: Bus[];
+}
+
+export interface AdminStats {
+  total_users: number;
+  total_buses: number;
+  total_trips: number;
+  total_bookings: number;
+  platform_revenue: number;
+  bus_owner_revenue: number;
+  weekly_income: WeeklyIncome[];
+  monthly_income: MonthlyIncome[];
+  bus_owners: BusOwnerBalance[];
+  recent_bookings: Booking[];
+}
+
+export interface WeeklyIncome {
+  week: string;
+  total: number;
+  bookings: number;
+}
+
+export interface MonthlyIncome {
+  month: string;
+  total: number;
+  bookings: number;
+}
+
+export interface BusOwnerBalance {
+  id: number;
+  name: string;
+  email: string;
+  total_buses: number;
+  total_trips: number;
+  total_bookings: number;
+  total_revenue: number;
+  platform_fee: number;
+  net_earnings: number;
+  weekly_income: WeeklyIncome[];
+  monthly_income: MonthlyIncome[];
+}
+
+export interface SearchParams {
+  origin: string;
+  destination: string;
+  date: string;
+}
+
+export interface BookingRequest {
+  trip_id: number;
+  seat_ids: number[];
+}
+
+export interface PaymentDetails {
+  card_number: string;
+  card_holder: string;
+  expiry: string;
+  cvv: string;
+}
