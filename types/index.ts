@@ -57,6 +57,7 @@ export interface Booking {
   ticket_reference: string;
   ticket_count: number;
   total_price: number;
+  onboarding_location?: string;
   status: string;
   payment_method: string;
   payment_status: string;
@@ -132,6 +133,7 @@ export interface SearchParams {
 export interface BookingRequest {
   trip_id: number;
   seat_ids: number[];
+  onboarding_location: string;
 }
 
 export interface PaymentDetails {

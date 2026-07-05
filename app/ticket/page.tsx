@@ -20,6 +20,7 @@ interface TicketData {
   departure_date: string;
   departure_time: string;
   arrival_time: string;
+  onboarding_location: string;
   seat_numbers: string[];
   ticket_count: number;
   total_price: number;
@@ -213,6 +214,10 @@ export default function TicketPage() {
                 <div className="flex justify-between">
                   <span className="text-gray-600 font-semibold">Contact</span>
                   <span className="font-bold text-gray-900">{ticket.passenger_phone}</span>
+                </div>
+                <div className="flex justify-between border-t border-gray-200 pt-3">
+                  <span className="text-gray-600 font-semibold">Onboarding Location</span>
+                  <span className="font-bold text-gray-900">{ticket.onboarding_location}</span>
                 </div>
               </div>
             </div>

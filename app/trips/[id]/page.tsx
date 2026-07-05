@@ -43,6 +43,7 @@ export default function TripDetailPage() {
   const [trip, setTrip] = useState<Trip | null>(null);
   const [pageState, setPageState] = useState<PageState>('loading');
   const [selectedSeats, setSelectedSeats] = useState<TripSeat[]>([]);
+  const [onboardingLocation, setOnboardingLocation] = useState('');
   const [bookingRef, setBookingRef] = useState('');
 
   const loadTrip = useCallback(() => {
@@ -78,6 +79,10 @@ export default function TripDetailPage() {
       toast.error('Only passengers can book tickets.');
       return;
     }
+    if (!onboardingLocation.trim()) {
+      toast.error('Please enter your onboarding location.');
+      return;
+    }
     setPageState('payment');
   };
 
@@ -86,6 +91,7 @@ export default function TripDetailPage() {
     await bookingApi.create({
       trip_id: trip.id,
       seat_ids: selectedSeats.map((s) => s.id),
+      onboarding_location: onboardingLocation.trim(),
     });
     // Generate a local reference for display (real ref comes from backend)
     setBookingRef(`TKT-${Date.now().toString(36).toUpperCase()}`);
@@ -169,6 +175,10 @@ export default function TripDetailPage() {
                   {formatTime(trip.schedule?.departure_time ?? '')}
                 </span>
               </div>
+              <div className="flex justify-between">
+                <span className="text-muted">Onboarding at</span>
+                <span className="font-medium">{onboardingLocation}</span>
+              </div>
             </div>
             <div className="flex gap-3">
               <Button
@@ -195,7 +205,7 @@ export default function TripDetailPage() {
   const remaining = getRemainingBookableSeats(bus.total_seats, seats);
   const basePrice = parseFloat(schedule.price as any);
   const onlinePrice = calculateOnlinePrice(basePrice);
-  const totalAmount = onlinePrice * selectedSeats.length;
+  const totalAmount = Math.round(onlinePrice * selectedSeats.length * 100) / 100;
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -321,20 +331,27 @@ export default function TripDetailPage() {
                   />
 
                   <SeatLegend />
+
+                  {/* Onboarding location input */}
+                  <div className="w-full max-w-sm mt-4">
+                    <label className="block text-sm font-medium text-foreground mb-2">
+                      <MapPin className="h-4 w-4 inline mr-1" />
+                      Onboarding Location *
+                    </label>
+                    <input
+                      type="text"
+                      value={onboardingLocation}
+                      onChange={(e) => setOnboardingLocation(e.target.value)}
+                      placeholder="Enter where you'll board the bus"
+                      className="w-full px-4 py-2.5 rounded-xl border border-border text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                      required
+                    />
+                    <p className="text-xs text-muted mt-1">
+                      This will be shown on your ticket and sent to the bus operator
+                    </p>
+                  </div>
                 </CardBody>
               </Card>
-
-              {/* Pricing note */}
-              <div className="mt-4 bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm">
-                <p className="font-semibold text-amber-800 mb-1">Online Booking Fee</p>
-                <p className="text-amber-700 text-xs leading-relaxed">
-                  Base fare: LKR {basePrice.toFixed(2)} + Online convenience fee: LKR 200
-                  <br />
-                  (LKR 100 for bus operator + LKR 100 platform fee)
-                  <br />
-                  <strong>Total per seat: LKR {onlinePrice.toFixed(2)}</strong>
-                </p>
-              </div>
             </div>
 
             {/* Booking summary sidebar */}
