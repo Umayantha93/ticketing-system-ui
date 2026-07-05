@@ -1,6 +1,9 @@
 import type { Booking } from '@/types';
 import { formatCurrency, formatDate } from '@/lib/utils';
 import Badge from '@/components/ui/Badge';
+import Button from '@/components/ui/Button';
+import { Ticket } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 
 interface BookingsTableProps {
   bookings: Booking[];
@@ -8,6 +11,12 @@ interface BookingsTableProps {
 }
 
 export default function BookingsTable({ bookings, showPassenger }: BookingsTableProps) {
+  const router = useRouter();
+
+  const handleViewTicket = (bookingId: number) => {
+    router.push(`/ticket?id=${bookingId}`);
+  };
+
   if (bookings.length === 0) {
     return (
       <div className="text-center py-12 text-muted">
@@ -43,6 +52,9 @@ export default function BookingsTable({ bookings, showPassenger }: BookingsTable
             </th>
             <th className="pb-3 text-center text-xs font-semibold text-muted uppercase tracking-wider">
               Status
+            </th>
+            <th className="pb-3 text-center text-xs font-semibold text-muted uppercase tracking-wider">
+              Actions
             </th>
           </tr>
         </thead>
@@ -104,6 +116,17 @@ export default function BookingsTable({ bookings, showPassenger }: BookingsTable
                 >
                   {b.payment_status ?? 'pending'}
                 </Badge>
+              </td>
+              <td className="py-3 text-center">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => handleViewTicket(b.id)}
+                  className="inline-flex items-center"
+                >
+                  <Ticket className="h-3 w-3 mr-1" />
+                  <span className="hidden sm:inline">View Ticket</span>
+                </Button>
               </td>
             </tr>
           ))}

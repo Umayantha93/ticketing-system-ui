@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useRouter } from 'next/navigation';
+import { useState, useEffect } from 'react';
 import { MapPin, Calendar, Search, ArrowRightLeft } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import { format } from 'date-fns';
@@ -26,7 +27,7 @@ interface SearchFormProps {
 
 export default function SearchForm({ large, defaultValues }: SearchFormProps) {
   const router = useRouter();
-  const today = format(new Date(), 'yyyy-MM-dd');
+  const [today, setToday] = useState('');
 
   const {
     register,
@@ -36,8 +37,16 @@ export default function SearchForm({ large, defaultValues }: SearchFormProps) {
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: defaultValues ?? { origin: 'Kandy', destination: 'Colombo', date: today },
+    defaultValues: defaultValues ?? { origin: 'Kandy', destination: 'Colombo', date: '' },
   });
+
+  useEffect(() => {
+    const currentDate = format(new Date(), 'yyyy-MM-dd');
+    setToday(currentDate);
+    if (!defaultValues?.date) {
+      setValue('date', currentDate);
+    }
+  }, [defaultValues?.date, setValue]);
 
   const origin = watch('origin');
   const destination = watch('destination');

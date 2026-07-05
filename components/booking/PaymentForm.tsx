@@ -68,10 +68,13 @@ export default function PaymentForm({
 
   const cardNum = watch('card_number') ?? '';
 
-  const onSubmit = async () => {
+  const onSubmit = async (data: FormValues) => {
     setLoading(true);
     try {
+      // Form data is validated by zod schema
       await onPay();
+    } catch (error) {
+      console.error('Payment failed:', error);
     } finally {
       setLoading(false);
     }
