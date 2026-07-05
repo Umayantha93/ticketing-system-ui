@@ -236,12 +236,12 @@ export default function TicketPage() {
                 </div>
                 <div className="flex justify-between text-sm text-green-800">
                   <span>Price per Seat</span>
-                  <span className="font-semibold">LKR {ticket.price_per_seat.toFixed(2)}</span>
+                  <span className="font-semibold">LKR {Number(ticket.price_per_seat).toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between pt-3 border-t-2 border-green-600">
                   <span className="text-lg font-bold text-green-900">Total Amount</span>
                   <span className="text-xl font-bold text-green-900">
-                    LKR {ticket.total_price.toFixed(2)}
+                    LKR {Number(ticket.total_price).toFixed(2)}
                   </span>
                 </div>
               </div>
