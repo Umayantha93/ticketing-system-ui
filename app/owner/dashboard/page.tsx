@@ -157,9 +157,11 @@ export default function OwnerDashboardPage() {
         <CardHeader>
           <div className="flex items-center justify-between">
             <h3 className="font-semibold text-foreground">My Buses</h3>
-            <Button size="sm" variant="outline">
-              <Plus className="h-4 w-4" /> Add Bus
-            </Button>
+            <Link href="/owner/buses">
+              <Button size="sm" variant="outline">
+                <Plus className="h-4 w-4" /> Add Bus
+              </Button>
+            </Link>
           </div>
         </CardHeader>
         <CardBody>

@@ -117,8 +117,9 @@ export default function OwnerBookingsPage() {
           <div className="text-3xl font-bold text-primary mt-1">
             LKR {filteredBookings
               .filter((b) => b.payment_status === 'paid')
-              .reduce((sum, b) => sum + b.total_price, 0)
-              .toLocaleString()}
+              .reduce((sum, b) => sum + parseFloat(b.total_price as any), 0)
+              .toFixed(2)
+              .replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
           </div>
           <div className="text-xs text-muted mt-1">From paid bookings</div>
         </div>

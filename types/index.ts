@@ -16,6 +16,7 @@ export interface Bus {
   total_seats: number;
   layout_type: '2x2' | '2x1';
   status: 'active' | 'inactive';
+  approval_status?: 'pending' | 'approved' | 'rejected';
   bus_owner?: User;
 }
 

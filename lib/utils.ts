@@ -6,13 +6,14 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function formatCurrency(amount: number): string {
+export function formatCurrency(amount: number | string): string {
+  const numAmount = typeof amount === 'string' ? parseFloat(amount) : amount;
   return new Intl.NumberFormat('si-LK', {
     style: 'currency',
     currency: 'LKR',
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  }).format(Math.round(amount * 100) / 100);
+  }).format(Math.round(numAmount * 100) / 100);
 }
 
 export function formatDate(dateStr: string): string {

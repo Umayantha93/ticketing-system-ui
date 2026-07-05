@@ -84,6 +84,14 @@ export const ownerApi = {
     layout_type: '2x2' | '2x1';
   }) => api.post<{ bus: Bus }>('/buses', data),
 
+  updateBus: (id: number, data: {
+    bus_number_plate?: string;
+    model?: string;
+    total_seats?: number;
+    layout_type?: '2x2' | '2x1';
+    status?: 'active' | 'inactive';
+  }) => api.put<{ bus: Bus }>(`/buses/${id}`, data),
+
   createSchedule: (data: {
     bus_id: number;
     origin: string;
