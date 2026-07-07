@@ -14,6 +14,7 @@ export default function OwnerBusesPage() {
   const [loading, setLoading] = useState(true);
   const [editingBus, setEditingBus] = useState<Bus | null>(null);
   const [showEditModal, setShowEditModal] = useState(false);
+  const [showCreateModal, setShowCreateModal] = useState(false);
 
   const loadBuses = () => {
     setLoading(true);
@@ -31,6 +32,27 @@ export default function OwnerBusesPage() {
   const handleEdit = (bus: Bus) => {
     setEditingBus(bus);
     setShowEditModal(true);
+  };
+
+  const handleCreate = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    const formData = new FormData(e.currentTarget);
+    const data = {
+      bus_number_plate: formData.get('bus_number_plate') as string,
+      model: formData.get('model') as string,
+      total_seats: parseInt(formData.get('total_seats') as string),
+      layout_type: formData.get('layout_type') as '2x2' | '2x1',
+    };
+
+    try {
+      await ownerApi.createBus(data);
+      toast.success('Bus added successfully. It is pending admin approval.');
+      setShowCreateModal(false);
+      loadBuses();
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || 'Failed to add bus');
+    }
   };
 
   const handleUpdate = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -84,7 +106,7 @@ export default function OwnerBusesPage() {
           <h1 className="text-2xl font-bold text-foreground">My Buses</h1>
           <p className="text-sm text-muted mt-1">Manage your bus fleet</p>
         </div>
-        <Button>
+        <Button onClick={() => setShowCreateModal(true)}>
           <Plus className="h-4 w-4" />
           Add New Bus
         </Button>
@@ -95,7 +117,7 @@ export default function OwnerBusesPage() {
           <CardBody className="py-12 text-center">
             <BusIcon className="h-12 w-12 text-muted mx-auto mb-4" />
             <p className="text-muted">No buses registered yet.</p>
-            <Button className="mt-4">
+            <Button className="mt-4" onClick={() => setShowCreateModal(true)}>
               <Plus className="h-4 w-4" />
               Register Your First Bus
             </Button>
@@ -232,11 +254,10 @@ export default function OwnerBusesPage() {
                 </label>
                 <select
                   name="status"
-                  defaultValue={editingBus.status}
+                  defaultValue="inactive"
                   className="w-full px-3 py-2 border border-border rounded-lg outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   required
                 >
-                  <option value="active">Active</option>
                   <option value="inactive">Inactive</option>
                 </select>
               </div>
@@ -258,6 +279,91 @@ export default function OwnerBusesPage() {
                 </Button>
                 <Button type="submit" className="flex-1">
                   Save Changes
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Create Modal */}
+      {showCreateModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6">
+            <h2 className="text-xl font-bold text-foreground mb-4">Add New Bus</h2>
+            <form onSubmit={handleCreate} className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-1">
+                  Bus Number Plate
+                </label>
+                <input
+                  type="text"
+                  name="bus_number_plate"
+                  className="w-full px-3 py-2 border border-border rounded-lg outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  placeholder="WP ND-4589"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-1">
+                  Model
+                </label>
+                <input
+                  type="text"
+                  name="model"
+                  className="w-full px-3 py-2 border border-border rounded-lg outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  placeholder="Yutong Luxury A/C"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-1">
+                  Total Seats
+                </label>
+                <input
+                  type="number"
+                  name="total_seats"
+                  min="1"
+                  defaultValue="12"
+                  className="w-full px-3 py-2 border border-border rounded-lg outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-1">
+                  Layout Type
+                </label>
+                <select
+                  name="layout_type"
+                  defaultValue="2x2"
+                  className="w-full px-3 py-2 border border-border rounded-lg outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  required
+                >
+                  <option value="2x2">2x2 (Standard)</option>
+                  <option value="2x1">2x1 (Luxury)</option>
+                </select>
+              </div>
+
+              <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
+                <p className="text-xs text-amber-800">
+                  New buses are submitted as inactive and require admin approval before activation.
+                </p>
+              </div>
+
+              <div className="flex gap-3 pt-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="flex-1"
+                  onClick={() => setShowCreateModal(false)}
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" className="flex-1">
+                  Add Bus
                 </Button>
               </div>
             </form>

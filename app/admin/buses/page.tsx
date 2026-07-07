@@ -15,6 +15,7 @@ interface BusOwner {
 
 export default function AdminBusesPage() {
   const [buses, setBuses] = useState<Bus[]>([]);
+  const [pendingBuses, setPendingBuses] = useState<Bus[]>([]);
   const [busOwners, setBusOwners] = useState<BusOwner[]>([]);
   const [loading, setLoading] = useState(true);
   const [showBusForm, setShowBusForm] = useState(false);
@@ -47,11 +48,13 @@ export default function AdminBusesPage() {
   const loadData = async () => {
     setLoading(true);
     try {
-      const [busesRes, ownersRes] = await Promise.all([
+      const [busesRes, pendingRes, ownersRes] = await Promise.all([
         adminApi.getAllBuses(),
+        adminApi.getPendingBuses(),
         adminApi.getAllBusOwners(),
       ]);
       setBuses(busesRes.data);
+      setPendingBuses(pendingRes.data);
       setBusOwners(ownersRes.data);
     } catch (error) {
       console.error('Failed to load data:', error);
@@ -116,6 +119,42 @@ export default function AdminBusesPage() {
       setMessage({
         type: 'error',
         text: error.response?.data?.message || 'Failed to register bus owner',
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleApproveBus = async (busId: number) => {
+    setSubmitting(true);
+    setMessage(null);
+
+    try {
+      await adminApi.approveBus(busId);
+      setMessage({ type: 'success', text: 'Bus approved and activated successfully.' });
+      loadData();
+    } catch (error: any) {
+      setMessage({
+        type: 'error',
+        text: error.response?.data?.message || 'Failed to approve bus',
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleRejectBus = async (busId: number) => {
+    setSubmitting(true);
+    setMessage(null);
+
+    try {
+      await adminApi.rejectBus(busId);
+      setMessage({ type: 'success', text: 'Bus rejected successfully.' });
+      loadData();
+    } catch (error: any) {
+      setMessage({
+        type: 'error',
+        text: error.response?.data?.message || 'Failed to reject bus',
       });
     } finally {
       setSubmitting(false);
@@ -272,6 +311,67 @@ export default function AdminBusesPage() {
         </Card>
       )}
 
+      {/* Pending Buses */}
+      <Card>
+        <CardHeader>
+          <h3 className="font-semibold text-foreground">Pending Bus Approvals ({pendingBuses.length})</h3>
+        </CardHeader>
+        <CardBody>
+          {pendingBuses.length === 0 ? (
+            <p className="text-sm text-muted">No pending buses to review.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b border-border">
+                    <th className="text-left py-3 px-4 text-sm font-semibold text-foreground">Bus No.</th>
+                    <th className="text-left py-3 px-4 text-sm font-semibold text-foreground">Model</th>
+                    <th className="text-left py-3 px-4 text-sm font-semibold text-foreground">Owner</th>
+                    <th className="text-left py-3 px-4 text-sm font-semibold text-foreground">Seats</th>
+                    <th className="text-left py-3 px-4 text-sm font-semibold text-foreground">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pendingBuses.map((bus) => (
+                    <tr key={bus.id} className="border-b border-border hover:bg-slate-50">
+                      <td className="py-3 px-4">
+                        <div className="flex items-center gap-2">
+                          <BusIcon className="h-4 w-4 text-primary" />
+                          <span className="font-mono text-sm">{bus.bus_number_plate}</span>
+                        </div>
+                      </td>
+                      <td className="py-3 px-4 text-sm">{bus.model}</td>
+                      <td className="py-3 px-4 text-sm">
+                        {(bus as any).bus_owner?.service_name || (bus as any).bus_owner?.name || 'N/A'}
+                      </td>
+                      <td className="py-3 px-4 text-sm">{bus.total_seats}</td>
+                      <td className="py-3 px-4">
+                        <div className="flex gap-2">
+                          <button
+                            onClick={() => handleApproveBus(bus.id)}
+                            disabled={submitting}
+                            className="px-3 py-1 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 text-xs"
+                          >
+                            Approve
+                          </button>
+                          <button
+                            onClick={() => handleRejectBus(bus.id)}
+                            disabled={submitting}
+                            className="px-3 py-1 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 text-xs"
+                          >
+                            Reject
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </CardBody>
+      </Card>
+
       {/* Register Bus Form */}
       {showBusForm && (
         <Card>
@@ -390,6 +490,7 @@ export default function AdminBusesPage() {
                   <th className="text-left py-3 px-4 text-sm font-semibold text-foreground">Owner</th>
                   <th className="text-left py-3 px-4 text-sm font-semibold text-foreground">Seats</th>
                   <th className="text-left py-3 px-4 text-sm font-semibold text-foreground">Layout</th>
+                  <th className="text-left py-3 px-4 text-sm font-semibold text-foreground">Approval</th>
                   <th className="text-left py-3 px-4 text-sm font-semibold text-foreground">Status</th>
                 </tr>
               </thead>
@@ -410,6 +511,19 @@ export default function AdminBusesPage() {
                     <td className="py-3 px-4 text-sm">
                       <span className="px-2 py-1 bg-slate-100 rounded text-xs">
                         {bus.layout_type}
+                      </span>
+                    </td>
+                    <td className="py-3 px-4 text-sm">
+                      <span
+                        className={`px-2 py-1 rounded text-xs ${
+                          bus.approval_status === 'approved'
+                            ? 'bg-green-100 text-green-700'
+                            : bus.approval_status === 'rejected'
+                            ? 'bg-red-100 text-red-700'
+                            : 'bg-amber-100 text-amber-700'
+                        }`}
+                      >
+                        {bus.approval_status || 'pending'}
                       </span>
                     </td>
                     <td className="py-3 px-4 text-sm">

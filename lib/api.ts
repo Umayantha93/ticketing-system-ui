@@ -125,6 +125,9 @@ export const adminApi = {
   getAllBuses: () =>
     api.get<Bus[]>('/admin/buses'),
 
+  getPendingBuses: () =>
+    api.get<Bus[]>('/admin/buses/pending'),
+
   getAllBusOwners: () =>
     api.get('/admin/bus-owners'),
 
@@ -143,6 +146,12 @@ export const adminApi = {
     total_seats: number;
     layout_type: '2x2' | '2x1';
   }) => api.post('/admin/register-bus', data),
+
+  approveBus: (id: number) =>
+    api.post(`/admin/buses/${id}/approve`),
+
+  rejectBus: (id: number) =>
+    api.post(`/admin/buses/${id}/reject`),
 };
 
 // ─── Tickets ─────────────────────────────────────────────────────────────────
