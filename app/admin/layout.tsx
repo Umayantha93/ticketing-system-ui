@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 const navItems = [
   { href: '/admin/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/admin/bookings', icon: Ticket, label: 'All Bookings' },
-  { href: '/admin/bus-owners', icon: Users, label: 'Bus Owners' },
+  { href: '/admin/owners', icon: Users, label: 'Bus Owners' },
   { href: '/admin/buses', icon: Bus, label: 'All Buses' },
   { href: '/admin/users', icon: Users, label: 'Users' },
 ];

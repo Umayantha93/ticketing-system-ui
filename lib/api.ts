@@ -130,6 +130,7 @@ export const adminApi = {
 
   registerBusOwner: (data: {
     name: string;
+    service_name: string;
     email: string;
     phone_number: string;
     password: string;

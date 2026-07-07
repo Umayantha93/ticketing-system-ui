@@ -36,7 +36,7 @@ const mockStats: AdminStats = {
   ],
   bus_owners: [
     {
-      id: 2, name: 'Anura Bus Owners', email: 'owner@lankaexpress.com',
+      id: 2, name: 'Anura Silva', service_name: 'Anura Bus Owners', email: 'owner@lankaexpress.com',
       total_buses: 3, total_trips: 84, total_bookings: 648,
       total_revenue: 972000, platform_fee: 64800, net_earnings: 907200,
       weekly_income: [
@@ -53,7 +53,7 @@ const mockStats: AdminStats = {
       ],
     },
     {
-      id: 3, name: 'Perera Transport', email: 'perera@transport.lk',
+      id: 3, name: 'K.M. Perera', service_name: 'Perera Transport', email: 'perera@transport.lk',
       total_buses: 2, total_trips: 60, total_bookings: 432,
       total_revenue: 648000, platform_fee: 43200, net_earnings: 604800,
       weekly_income: [
@@ -107,8 +107,15 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     adminApi
       .getStats()
-      .then((res) => setStats(res.data))
-      .catch(() => setStats(mockStats))
+      .then((res) => {
+        console.log('Admin Stats Response:', res.data);
+        console.log('Bus Owners Count:', res.data.bus_owners?.length || 0);
+        setStats(res.data);
+      })
+      .catch((err) => {
+        console.error('Failed to fetch admin stats:', err);
+        setStats(mockStats);
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -229,95 +236,105 @@ export default function AdminDashboardPage() {
           <h3 className="font-semibold text-foreground">Bus Owner Balance Sheets</h3>
         </CardHeader>
         <CardBody className="space-y-6">
-          {s.bus_owners.map((owner) => (
-            <div key={owner.id} className="border border-border rounded-xl overflow-hidden">
-              {/* Owner header */}
-              <button
-                onClick={() => setActiveOwner(activeOwner === owner.id ? null : owner.id)}
-                className="w-full flex items-center justify-between px-5 py-4 bg-slate-50 hover:bg-slate-100 transition-colors text-left"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-primary text-white flex items-center justify-center font-bold">
-                    {owner.name.charAt(0)}
-                  </div>
-                  <div>
-                    <div className="font-semibold text-foreground">{owner.name}</div>
-                    <div className="text-xs text-muted">{owner.email}</div>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <div className="font-bold text-primary">{formatCurrency(owner.net_earnings)}</div>
-                  <div className="text-xs text-muted">net earnings</div>
-                </div>
-              </button>
-
-              {/* Expanded details */}
-              {activeOwner === owner.id && (
-                <div className="p-5 space-y-5">
-                  {/* Stats */}
-                  <div className="grid grid-cols-3 gap-4">
-                    <div className="text-center p-3 bg-slate-50 rounded-xl">
-                      <div className="text-xl font-bold text-foreground">{owner.total_buses}</div>
-                      <div className="text-xs text-muted">Buses</div>
-                    </div>
-                    <div className="text-center p-3 bg-slate-50 rounded-xl">
-                      <div className="text-xl font-bold text-foreground">{owner.total_trips}</div>
-                      <div className="text-xs text-muted">Trips</div>
-                    </div>
-                    <div className="text-center p-3 bg-slate-50 rounded-xl">
-                      <div className="text-xl font-bold text-foreground">{owner.total_bookings}</div>
-                      <div className="text-xs text-muted">Bookings</div>
-                    </div>
-                  </div>
-
-                  {/* Earnings breakdown */}
-                  <div className="border border-border rounded-xl overflow-hidden text-sm">
-                    <div className="flex justify-between px-4 py-3 bg-slate-50 font-semibold text-foreground">
-                      <span>Gross Revenue</span>
-                      <span>{formatCurrency(owner.total_revenue)}</span>
-                    </div>
-                    <div className="flex justify-between px-4 py-3 text-red-600 border-t border-border">
-                      <span>Platform Fee (LKR 100 × {owner.total_bookings})</span>
-                      <span>− {formatCurrency(owner.platform_fee)}</span>
-                    </div>
-                    <div className="flex justify-between px-4 py-3 font-bold text-primary border-t border-border bg-primary/5">
-                      <span>Net Earnings</span>
-                      <span>{formatCurrency(owner.net_earnings)}</span>
-                    </div>
-                  </div>
-
-                  {/* Mini chart */}
-                  <div>
-                    <h4 className="text-xs font-semibold text-muted uppercase mb-3">
-                      Monthly Revenue
-                    </h4>
-                    <div className="grid grid-cols-4 gap-2">
-                      {owner.monthly_income.slice(-4).map((m) => (
-                        <div key={m.month} className="text-center">
-                          <div className="h-16 flex items-end justify-center mb-1">
-                            <div
-                              className="w-8 bg-primary/20 rounded-t-lg"
-                              style={{
-                                height: `${Math.round(
-                                  (m.total / Math.max(...owner.monthly_income.map((x) => x.total))) * 60
-                                )}px`,
-                              }}
-                            />
-                          </div>
-                          <div className="text-[10px] font-semibold text-foreground">
-                            {m.month}
-                          </div>
-                          <div className="text-[9px] text-muted">
-                            {m.bookings} bkgs
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
+          {!s.bus_owners || s.bus_owners.length === 0 ? (
+            <div className="text-center py-12">
+              <Users className="h-12 w-12 text-muted mx-auto mb-3" />
+              <p className="text-muted text-sm">No bus owners registered yet</p>
+              <p className="text-xs text-muted mt-1">
+                Register a bus owner from the <a href="/admin/buses" className="text-primary hover:underline">All Buses</a> page
+              </p>
             </div>
-          ))}
+          ) : (
+            s.bus_owners.map((owner) => (
+              <div key={owner.id} className="border border-border rounded-xl overflow-hidden">
+                {/* Owner header */}
+                <button
+                  onClick={() => setActiveOwner(activeOwner === owner.id ? null : owner.id)}
+                  className="w-full flex items-center justify-between px-5 py-4 bg-slate-50 hover:bg-slate-100 transition-colors text-left"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-xl bg-primary text-white flex items-center justify-center font-bold">
+                      {(owner.service_name || owner.name).charAt(0)}
+                    </div>
+                    <div>
+                      <div className="font-semibold text-foreground">{owner.service_name || owner.name}</div>
+                      <div className="text-xs text-muted">{owner.email}</div>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className="font-bold text-primary">{formatCurrency(owner.net_earnings)}</div>
+                    <div className="text-xs text-muted">net earnings</div>
+                  </div>
+                </button>
+
+                {/* Expanded details */}
+                {activeOwner === owner.id && (
+                  <div className="p-5 space-y-5">
+                    {/* Stats */}
+                    <div className="grid grid-cols-3 gap-4">
+                      <div className="text-center p-3 bg-slate-50 rounded-xl">
+                        <div className="text-xl font-bold text-foreground">{owner.total_buses}</div>
+                        <div className="text-xs text-muted">Buses</div>
+                      </div>
+                      <div className="text-center p-3 bg-slate-50 rounded-xl">
+                        <div className="text-xl font-bold text-foreground">{owner.total_trips}</div>
+                        <div className="text-xs text-muted">Trips</div>
+                      </div>
+                      <div className="text-center p-3 bg-slate-50 rounded-xl">
+                        <div className="text-xl font-bold text-foreground">{owner.total_bookings}</div>
+                        <div className="text-xs text-muted">Bookings</div>
+                      </div>
+                    </div>
+
+                    {/* Earnings breakdown */}
+                    <div className="border border-border rounded-xl overflow-hidden text-sm">
+                      <div className="flex justify-between px-4 py-3 bg-slate-50 font-semibold text-foreground">
+                        <span>Gross Revenue</span>
+                        <span>{formatCurrency(owner.total_revenue)}</span>
+                      </div>
+                      <div className="flex justify-between px-4 py-3 text-red-600 border-t border-border">
+                        <span>Platform Fee (LKR 100 × {owner.total_bookings})</span>
+                        <span>− {formatCurrency(owner.platform_fee)}</span>
+                      </div>
+                      <div className="flex justify-between px-4 py-3 font-bold text-primary border-t border-border bg-primary/5">
+                        <span>Net Earnings</span>
+                        <span>{formatCurrency(owner.net_earnings)}</span>
+                      </div>
+                    </div>
+
+                    {/* Mini chart */}
+                    <div>
+                      <h4 className="text-xs font-semibold text-muted uppercase mb-3">
+                        Monthly Revenue
+                      </h4>
+                      <div className="grid grid-cols-4 gap-2">
+                        {owner.monthly_income.slice(-4).map((m) => (
+                          <div key={m.month} className="text-center">
+                            <div className="h-16 flex items-end justify-center mb-1">
+                              <div
+                                className="w-8 bg-primary/20 rounded-t-lg"
+                                style={{
+                                  height: `${Math.round(
+                                    (m.total / Math.max(...owner.monthly_income.map((x) => x.total))) * 60
+                                  )}px`,
+                                }}
+                              />
+                            </div>
+                            <div className="text-[10px] font-semibold text-foreground">
+                              {m.month}
+                            </div>
+                            <div className="text-[9px] text-muted">
+                              {m.bookings} bkgs
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))
+          )}
         </CardBody>
       </Card>
 

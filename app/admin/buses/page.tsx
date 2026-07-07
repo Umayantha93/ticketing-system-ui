@@ -9,6 +9,7 @@ import type { Bus } from '@/types';
 interface BusOwner {
   id: number;
   name: string;
+  service_name?: string;
   email: string;
 }
 
@@ -33,6 +34,7 @@ export default function AdminBusesPage() {
   // Owner form state
   const [ownerForm, setOwnerForm] = useState({
     name: '',
+    service_name: '',
     email: '',
     phone_number: '',
     password: '',
@@ -103,6 +105,7 @@ export default function AdminBusesPage() {
       setMessage({ type: 'success', text: 'Bus owner registered successfully!' });
       setOwnerForm({
         name: '',
+        service_name: '',
         email: '',
         phone_number: '',
         password: '',
@@ -182,7 +185,7 @@ export default function AdminBusesPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-foreground mb-1">
-                    Name *
+                    Owner Name *
                   </label>
                   <input
                     type="text"
@@ -190,7 +193,20 @@ export default function AdminBusesPage() {
                     value={ownerForm.name}
                     onChange={(e) => setOwnerForm({ ...ownerForm, name: e.target.value })}
                     className="w-full px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                    placeholder="Bus Owner Name"
+                    placeholder="John Silva"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-1">
+                    Transport Service Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={ownerForm.service_name}
+                    onChange={(e) => setOwnerForm({ ...ownerForm, service_name: e.target.value })}
+                    className="w-full px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                    placeholder="Silva Transport Services"
                   />
                 </div>
                 <div>
@@ -278,7 +294,7 @@ export default function AdminBusesPage() {
                     <option value="">Select Bus Owner</option>
                     {busOwners.map((owner) => (
                       <option key={owner.id} value={owner.id}>
-                        {owner.name} ({owner.email})
+                        {owner.service_name || owner.name} ({owner.email})
                       </option>
                     ))}
                   </select>
@@ -388,7 +404,7 @@ export default function AdminBusesPage() {
                     </td>
                     <td className="py-3 px-4 text-sm">{bus.model}</td>
                     <td className="py-3 px-4 text-sm">
-                      {(bus as any).bus_owner?.name || 'N/A'}
+                      {(bus as any).bus_owner?.service_name || (bus as any).bus_owner?.name || 'N/A'}
                     </td>
                     <td className="py-3 px-4 text-sm">{bus.total_seats}</td>
                     <td className="py-3 px-4 text-sm">

@@ -3,6 +3,7 @@ export type UserRole = 'passenger' | 'bus_owner' | 'admin';
 export interface User {
   id: number;
   name: string;
+  service_name?: string; // For bus owners
   email: string;
   phone_number: string;
   role: UserRole;
@@ -114,6 +115,7 @@ export interface MonthlyIncome {
 export interface BusOwnerBalance {
   id: number;
   name: string;
+  service_name?: string; // Transport service name
   email: string;
   total_buses: number;
   total_trips: number;
