@@ -6,12 +6,14 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function formatCurrency(amount: number): string {
+export function formatCurrency(amount: number | string): string {
+  const numAmount = typeof amount === 'string' ? parseFloat(amount) : amount;
   return new Intl.NumberFormat('si-LK', {
     style: 'currency',
     currency: 'LKR',
     minimumFractionDigits: 2,
-  }).format(amount);
+    maximumFractionDigits: 2,
+  }).format(Math.round(numAmount * 100) / 100);
 }
 
 export function formatDate(dateStr: string): string {
@@ -37,7 +39,18 @@ export function formatTime(timeStr: string): string {
 }
 
 export function calculateOnlinePrice(basePrice: number): number {
-  return basePrice + 200; // +100 for bus owner, +100 for admin
+  const priceWithFee = basePrice + 200; // +100 for bus owner, +100 for admin
+  const vat = priceWithFee * 0.12; // 12% VAT
+  return Math.round((priceWithFee + vat) * 100) / 100;
+}
+
+export function calculateVAT(basePrice: number): number {
+  const priceWithFee = basePrice + 200;
+  return Math.round(priceWithFee * 0.12 * 100) / 100;
+}
+
+export function getPriceWithoutVAT(basePrice: number): number {
+  return Math.round((basePrice + 200) * 100) / 100;
 }
 
 export function calculateMaxBookableSeats(totalSeats: number): number {

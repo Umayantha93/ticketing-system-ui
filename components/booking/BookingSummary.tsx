@@ -1,4 +1,4 @@
-import { formatCurrency, formatTime, calculateOnlinePrice } from '@/lib/utils';
+import { formatCurrency, formatTime, calculateOnlinePrice, calculateVAT, getPriceWithoutVAT } from '@/lib/utils';
 import type { Trip, TripSeat } from '@/types';
 import Button from '@/components/ui/Button';
 import { CreditCard, Info } from 'lucide-react';
@@ -16,9 +16,11 @@ export default function BookingSummary({
   onCheckout,
   loading,
 }: BookingSummaryProps) {
-  const basePrice = trip.schedule?.price ?? 0;
+  const basePrice = parseFloat(trip.schedule?.price as any) || 0;
   const onlinePrice = calculateOnlinePrice(basePrice);
-  const total = onlinePrice * selectedSeats.length;
+  const priceWithoutVAT = getPriceWithoutVAT(basePrice);
+  const vatAmount = calculateVAT(basePrice);
+  const total = Math.round(onlinePrice * selectedSeats.length * 100) / 100;
 
   return (
     <div className="bg-white rounded-2xl border border-border shadow-sm overflow-hidden">
@@ -51,12 +53,13 @@ export default function BookingSummary({
             <span className="text-muted">Base fare</span>
             <span>{formatCurrency(basePrice)}</span>
           </div>
-          <div className="flex justify-between text-sm text-secondary">
-            <span className="flex items-center gap-1">
-              Online booking fee
-              <Info className="h-3 w-3" />
-            </span>
-            <span>+ {formatCurrency(200)}</span>
+          <div className="flex justify-between text-sm">
+            <span className="text-muted">Service fee</span>
+            <span>{formatCurrency(200)}</span>
+          </div>
+          <div className="flex justify-between text-sm">
+            <span className="text-muted">VAT (12%)</span>
+            <span>{formatCurrency(vatAmount)}</span>
           </div>
           <div className="flex justify-between text-sm font-semibold border-t border-border pt-2">
             <span>Price per seat</span>

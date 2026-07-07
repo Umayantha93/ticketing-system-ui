@@ -84,6 +84,14 @@ export const ownerApi = {
     layout_type: '2x2' | '2x1';
   }) => api.post<{ bus: Bus }>('/buses', data),
 
+  updateBus: (id: number, data: {
+    bus_number_plate?: string;
+    model?: string;
+    total_seats?: number;
+    layout_type?: '2x2' | '2x1';
+    status?: 'active' | 'inactive';
+  }) => api.put<{ bus: Bus }>(`/buses/${id}`, data),
+
   createSchedule: (data: {
     bus_id: number;
     origin: string;
@@ -117,11 +125,15 @@ export const adminApi = {
   getAllBuses: () =>
     api.get<Bus[]>('/admin/buses'),
 
+  getPendingBuses: () =>
+    api.get<Bus[]>('/admin/buses/pending'),
+
   getAllBusOwners: () =>
     api.get('/admin/bus-owners'),
 
   registerBusOwner: (data: {
     name: string;
+    service_name: string;
     email: string;
     phone_number: string;
     password: string;
@@ -134,6 +146,12 @@ export const adminApi = {
     total_seats: number;
     layout_type: '2x2' | '2x1';
   }) => api.post('/admin/register-bus', data),
+
+  approveBus: (id: number) =>
+    api.post(`/admin/buses/${id}/approve`),
+
+  rejectBus: (id: number) =>
+    api.post(`/admin/buses/${id}/reject`),
 };
 
 // ─── Tickets ─────────────────────────────────────────────────────────────────

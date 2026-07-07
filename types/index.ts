@@ -3,6 +3,7 @@ export type UserRole = 'passenger' | 'bus_owner' | 'admin';
 export interface User {
   id: number;
   name: string;
+  service_name?: string; // For bus owners
   email: string;
   phone_number: string;
   role: UserRole;
@@ -16,6 +17,7 @@ export interface Bus {
   total_seats: number;
   layout_type: '2x2' | '2x1';
   status: 'active' | 'inactive';
+  approval_status?: 'pending' | 'approved' | 'rejected';
   bus_owner?: User;
 }
 
@@ -57,6 +59,7 @@ export interface Booking {
   ticket_reference: string;
   ticket_count: number;
   total_price: number;
+  onboarding_location?: string;
   status: string;
   payment_method: string;
   payment_status: string;
@@ -112,6 +115,7 @@ export interface MonthlyIncome {
 export interface BusOwnerBalance {
   id: number;
   name: string;
+  service_name?: string; // Transport service name
   email: string;
   total_buses: number;
   total_trips: number;
@@ -132,6 +136,7 @@ export interface SearchParams {
 export interface BookingRequest {
   trip_id: number;
   seat_ids: number[];
+  onboarding_location: string;
 }
 
 export interface PaymentDetails {
