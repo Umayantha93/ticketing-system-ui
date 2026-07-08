@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { toast } from 'sonner';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
@@ -35,6 +36,31 @@ import Badge from '@/components/ui/Badge';
 
 type PageState = 'loading' | 'error' | 'select' | 'payment' | 'confirmed';
 
+const cityBoardingAreas: Record<string, string[]> = {
+  Kandy: [
+    'Kandy Clock Tower',
+    'Kandy Goods Shed Bus Stand',
+    'Peradeniya Junction',
+    'Katugastota Town',
+    'Akurana Junction',
+    'Pilimathalawa Town',
+    'Gampola Road Stop',
+    'Digana Town',
+    'Tennekumbura Junction',
+  ],
+  Colombo: [
+    'Colombo Fort Bus Stand',
+    'Pettah Central Bus Stand',
+    'Maradana Station Front',
+    'Borella Junction',
+    'Narahenpita Junction',
+    'Kiribathgoda Town',
+    'Kadawatha Interchange',
+    'Kottawa Highway Stop',
+    'Maharagama Town',
+  ],
+};
+
 export default function TripDetailPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
@@ -46,20 +72,41 @@ export default function TripDetailPage() {
   const [onboardingLocation, setOnboardingLocation] = useState('');
   const [bookingRef, setBookingRef] = useState('');
 
-  const loadTrip = useCallback(() => {
-    setPageState('loading');
-    tripApi
-      .getById(id)
-      .then((res) => {
+  useEffect(() => {
+    let active = true;
+
+    const loadTrip = async () => {
+      try {
+        const res = await tripApi.getById(id);
+        if (!active) return;
         setTrip(res.data);
         setPageState('select');
-      })
-      .catch(() => setPageState('error'));
+      } catch {
+        if (active) {
+          setPageState('error');
+        }
+      }
+    };
+
+    void loadTrip();
+
+    return () => {
+      active = false;
+    };
   }, [id]);
 
-  useEffect(() => {
-    loadTrip();
-  }, [loadTrip]);
+  const schedule = trip?.schedule;
+  const boardingOrigin = schedule?.origin ?? '';
+  const boardingSuggestions = useMemo(() => cityBoardingAreas[boardingOrigin] ?? [], [boardingOrigin]);
+  const filteredBoardingSuggestions = useMemo(() => {
+    const query = onboardingLocation.trim().toLowerCase();
+
+    if (!query) {
+      return boardingSuggestions.slice(0, 6);
+    }
+
+    return boardingSuggestions.filter((area) => area.toLowerCase().includes(query)).slice(0, 6);
+  }, [boardingSuggestions, onboardingLocation]);
 
   const toggleSeat = (seat: TripSeat) => {
     setSelectedSeats((prev) =>
@@ -199,11 +246,11 @@ export default function TripDetailPage() {
     );
   }
 
-  const schedule = trip.schedule!;
-  const bus = schedule.bus!;
+  const resolvedSchedule = trip.schedule!;
+  const resolvedBus = resolvedSchedule.bus!;
   const seats = trip.seats ?? [];
-  const remaining = getRemainingBookableSeats(bus.total_seats, seats);
-  const basePrice = parseFloat(schedule.price as any);
+  const remaining = getRemainingBookableSeats(resolvedBus.total_seats, seats);
+  const basePrice = Number(resolvedSchedule.price);
   const onlinePrice = calculateOnlinePrice(basePrice);
   const totalAmount = Math.round(onlinePrice * selectedSeats.length * 100) / 100;
 
@@ -238,18 +285,18 @@ export default function TripDetailPage() {
                 {/* Origin */}
                 <div>
                   <div className="text-3xl font-bold text-foreground">
-                    {formatTime(schedule.departure_time)}
+                    {formatTime(resolvedSchedule.departure_time)}
                   </div>
                   <div className="flex items-center gap-1 text-sm text-muted mt-0.5">
                     <MapPin className="h-3.5 w-3.5" />
-                    {schedule.origin}
+                    {resolvedSchedule.origin}
                   </div>
                 </div>
 
                 {/* Duration */}
                 <div className="flex flex-col items-center">
                   <div className="text-xs text-muted mb-1">
-                    {getDurationString(schedule.departure_time, schedule.estimated_arrival_time)}
+                    {getDurationString(resolvedSchedule.departure_time, resolvedSchedule.estimated_arrival_time)}
                   </div>
                   <div className="flex items-center gap-1">
                     <div className="w-2 h-2 rounded-full border-2 border-primary" />
@@ -262,11 +309,11 @@ export default function TripDetailPage() {
                 {/* Destination */}
                 <div>
                   <div className="text-3xl font-bold text-foreground">
-                    {formatTime(schedule.estimated_arrival_time)}
+                    {formatTime(resolvedSchedule.estimated_arrival_time)}
                   </div>
                   <div className="flex items-center gap-1 text-sm text-muted mt-0.5">
                     <MapPin className="h-3.5 w-3.5" />
-                    {schedule.destination}
+                    {resolvedSchedule.destination}
                   </div>
                 </div>
               </div>
@@ -279,11 +326,11 @@ export default function TripDetailPage() {
                 </div>
                 <div className="flex items-center gap-1.5 text-sm text-muted bg-slate-50 rounded-xl px-3 py-2">
                   <Bus className="h-4 w-4 text-primary/60" />
-                  {bus.model}
+                  {resolvedBus.model}
                 </div>
                 <div className="flex items-center gap-1.5 text-sm text-muted bg-slate-50 rounded-xl px-3 py-2">
                   <Clock className="h-4 w-4 text-primary/60" />
-                  {getDurationString(schedule.departure_time, schedule.estimated_arrival_time)}
+                  {getDurationString(resolvedSchedule.departure_time, resolvedSchedule.estimated_arrival_time)}
                 </div>
                 <div className="flex items-center gap-1.5 text-sm bg-slate-50 rounded-xl px-3 py-2">
                   <Users className="h-4 w-4 text-primary/60" />
@@ -318,14 +365,14 @@ export default function TripDetailPage() {
                       Select Your Seat(s)
                     </h2>
                     <span className="text-xs text-muted">
-                      Layout: {bus.layout_type} · {bus.total_seats} total seats
+                      Layout: {resolvedBus.layout_type} · {resolvedBus.total_seats} total seats
                     </span>
                   </div>
 
                   <SeatMap
                     seats={seats}
-                    totalSeats={bus.total_seats}
-                    layoutType={bus.layout_type}
+                    totalSeats={resolvedBus.total_seats}
+                    layoutType={resolvedBus.layout_type}
                     selectedIds={selectedSeats.map((s) => s.id)}
                     onToggle={toggleSeat}
                   />
@@ -342,13 +389,31 @@ export default function TripDetailPage() {
                       type="text"
                       value={onboardingLocation}
                       onChange={(e) => setOnboardingLocation(e.target.value)}
+                      list="onboarding-area-suggestions"
                       placeholder="Enter where you'll board the bus"
                       className="w-full px-4 py-2.5 rounded-xl border border-border text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                       required
                     />
+                    <datalist id="onboarding-area-suggestions">
+                      {boardingSuggestions.map((area) => (
+                        <option key={area} value={area} />
+                      ))}
+                    </datalist>
                     <p className="text-xs text-muted mt-1">
                       This will be shown on your ticket and sent to the bus operator
                     </p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {filteredBoardingSuggestions.map((area) => (
+                        <button
+                          key={area}
+                          type="button"
+                          onClick={() => setOnboardingLocation(area)}
+                          className="rounded-full border border-border bg-slate-50 px-3 py-1.5 text-xs font-medium text-foreground hover:border-primary hover:text-primary transition-colors"
+                        >
+                          {area}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </CardBody>
               </Card>
@@ -366,9 +431,9 @@ export default function TripDetailPage() {
                 {!isAuthenticated && (
                   <div className="mt-3 text-xs text-center text-muted">
                     You need to{' '}
-                    <a href={`/login?redirect=/trips/${id}`} className="text-primary font-semibold hover:underline">
+                    <Link href={`/login?redirect=/trips/${id}`} className="text-primary font-semibold hover:underline">
                       sign in
-                    </a>{' '}
+                    </Link>{' '}
                     to complete booking
                   </div>
                 )}

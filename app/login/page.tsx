@@ -10,7 +10,8 @@ import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
-import { Bus, Mail, Lock, Eye, EyeOff } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
+import BrandLogo from '@/components/layout/BrandLogo';
 
 const schema = z.object({
   email: z.string().email('Enter a valid email'),
@@ -53,20 +54,15 @@ function LoginContent() {
           <div className="absolute bottom-10 right-10 w-64 h-64 rounded-full bg-secondary" />
         </div>
         <div className="relative z-10 text-center">
-          <Link href="/" className="flex items-center gap-3 justify-center mb-8">
-            <div className="bg-secondary rounded-2xl p-3">
-              <Bus className="h-8 w-8 text-white" />
-            </div>
-            <span className="text-white font-extrabold text-3xl">
-              Lanka<span className="text-secondary">Express</span>
-            </span>
-          </Link>
+          <div className="flex justify-center mb-8">
+            <BrandLogo textClassName="text-white text-3xl" />
+          </div>
           <h2 className="text-3xl font-bold text-white mb-4">
             Your Journey Awaits
           </h2>
           <p className="text-white/70 text-lg leading-relaxed max-w-sm">
-            Sign in to book your Kandy–Colombo bus tickets with ease. Select
-            your seat, pay securely, and travel comfortably.
+            Sign in to discover schedules, select your seats, and manage all
+            Bookකරා bookings in one place.
           </p>
           <div className="mt-10 grid grid-cols-3 gap-6">
             {[
@@ -87,17 +83,9 @@ function LoginContent() {
       <div className="flex-1 flex items-center justify-center p-6">
         <div className="w-full max-w-sm">
           {/* Mobile logo */}
-          <Link
-            href="/"
-            className="flex lg:hidden items-center gap-2 justify-center mb-8"
-          >
-            <div className="bg-primary rounded-xl p-1.5">
-              <Bus className="h-5 w-5 text-white" />
-            </div>
-            <span className="font-bold text-lg">
-              Lanka<span className="text-secondary">Express</span>
-            </span>
-          </Link>
+          <div className="lg:hidden flex justify-center mb-8">
+            <BrandLogo textClassName="text-lg" />
+          </div>
 
           <h1 className="text-2xl font-bold text-foreground mb-1">Sign In</h1>
           <p className="text-muted text-sm mb-8">
@@ -166,15 +154,15 @@ function LoginContent() {
             <div className="space-y-1 text-xs text-muted">
               <p>
                 <span className="font-medium text-foreground">Passenger:</span>{' '}
-                passenger@lankaexpress.com / password123
+                passenger@bookkara.com / password123
               </p>
               <p>
                 <span className="font-medium text-foreground">Bus Owner:</span>{' '}
-                owner@lankaexpress.com / password123
+                owner@bookkara.com / password123
               </p>
               <p>
                 <span className="font-medium text-foreground">Admin:</span>{' '}
-                admin@lankaexpress.com / password123
+                admin@bookkara.com / password123
               </p>
             </div>
           </div>

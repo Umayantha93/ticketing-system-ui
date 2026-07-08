@@ -51,6 +51,9 @@ export const authApi = {
   login: (data: { email: string; password: string }) =>
     api.post<{ message: string; token: string; user?: { role: string } }>('/login', data),
 
+  googleSignIn: (id_token: string) =>
+    api.post<{ message: string; token: string; user: { role: string } }>('/auth/google', { id_token }),
+
   logout: () => api.post('/logout'),
 };
 
@@ -96,9 +99,14 @@ export const ownerApi = {
     bus_id: number;
     origin: string;
     destination: string;
+    day_of_week: 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday' | 'Sunday';
     departure_time: string;
-    arrival_time: string;
+    estimated_arrival_time: string;
+    price: number;
   }) => api.post<{ schedule: Schedule }>('/schedules', data),
+
+  getSchedules: (busId?: number) =>
+    api.get<Schedule[]>('/owner/schedules', busId ? { params: { bus_id: busId } } : {}),
 
   getStats: () =>
     api.get<OwnerStats>('/owner/stats'),

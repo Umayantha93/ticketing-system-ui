@@ -5,14 +5,16 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import {
-  Bus, LayoutDashboard, Ticket, LogOut, Menu, X, TrendingUp
+  Bus, LayoutDashboard, Ticket, LogOut, Menu, X, TrendingUp, CalendarDays
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import BrandLogo from '@/components/layout/BrandLogo';
 
 const navItems = [
   { href: '/owner/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/owner/bookings', icon: Ticket, label: 'Bookings' },
   { href: '/owner/buses', icon: Bus, label: 'My Buses' },
+  { href: '/owner/schedules', icon: CalendarDays, label: 'Schedules' },
 ];
 
 export default function OwnerLayout({ children }: { children: React.ReactNode }) {
@@ -38,12 +40,7 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
         )}
       >
         <div className="flex items-center justify-between px-5 py-5 border-b border-white/10">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="bg-secondary rounded-xl p-1.5">
-              <Bus className="h-5 w-5 text-white" />
-            </div>
-            <span className="text-white font-bold">Lanka<span className="text-secondary">Express</span></span>
-          </Link>
+          <BrandLogo textClassName="text-white text-sm" />
           <button
             onClick={() => setSidebarOpen(false)}
             className="lg:hidden text-white/60 hover:text-white"

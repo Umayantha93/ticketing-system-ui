@@ -25,6 +25,7 @@ function TripsContent() {
     if (!origin || !destination || !date) return;
     setLoading(true);
     setError('');
+
     tripApi
       .search(origin, destination, date)
       .then((res) => setTrips(res.data))

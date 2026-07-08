@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { Bus, Phone, Mail, MapPin } from 'lucide-react';
+import { Phone, Mail, MapPin } from 'lucide-react';
+import BrandLogo from '@/components/layout/BrandLogo';
 
 export default function Footer() {
   return (
@@ -8,17 +9,10 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
           {/* Brand */}
           <div>
-            <div className="flex items-center gap-2.5 mb-4">
-              <div className="bg-secondary rounded-xl p-1.5">
-                <Bus className="h-5 w-5 text-white" />
-              </div>
-              <span className="font-bold text-lg">
-                Lanka<span className="text-secondary">Express</span>
-              </span>
-            </div>
+            <BrandLogo textClassName="text-lg text-white" containerClassName="mb-4" />
             <p className="text-white/70 text-sm leading-relaxed">
-              Sri Lanka&apos;s trusted online bus ticket booking platform. Travel safely and
-              comfortably on the Kandy–Colombo route.
+              Sri Lanka&apos;s modern bus booking experience for families, commuters, and
+              long-distance travelers. Discover routes, compare times, and reserve seats quickly.
             </p>
           </div>
 
@@ -62,14 +56,14 @@ export default function Footer() {
               </li>
               <li className="flex items-center gap-2.5 text-sm text-white/70">
                 <Mail className="h-4 w-4 shrink-0 text-secondary" />
-                support@lankaexpress.lk
+                support@bookkara.lk
               </li>
             </ul>
           </div>
         </div>
 
         <div className="mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-white/50">
-          <span>© {new Date().getFullYear()} LankaExpress. All rights reserved.</span>
+          <span>© {new Date().getFullYear()} Bookකරා. All rights reserved.</span>
           <span>Card payments only · Secure booking</span>
         </div>
       </div>

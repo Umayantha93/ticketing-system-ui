@@ -35,28 +35,40 @@ export default function TicketPage() {
   const bookingId = searchParams.get('id');
 
   const [ticket, setTicket] = useState<TicketData | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(bookingId));
   const [resending, setResending] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (bookingId) {
-      fetchTicket();
+    if (!bookingId) {
+      return;
     }
-  }, [bookingId]);
 
-  const fetchTicket = async () => {
-    try {
-      setLoading(true);
-      const response = await ticketApi.getTicket(Number(bookingId));
-      setTicket(response.data as TicketData);
-      setError('');
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to load ticket');
-    } finally {
-      setLoading(false);
-    }
-  };
+    let active = true;
+
+    const loadTicket = async () => {
+      try {
+        const response = await ticketApi.getTicket(Number(bookingId));
+        if (!active) return;
+        setTicket(response.data as TicketData);
+        setError('');
+      } catch (err: unknown) {
+        if (!active) return;
+        const apiError = err as { response?: { data?: { message?: string } } };
+        setError(apiError.response?.data?.message || 'Failed to load ticket');
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    };
+
+    void loadTicket();
+
+    return () => {
+      active = false;
+    };
+  }, [bookingId]);
 
   const handlePrint = () => {
     window.print();
@@ -67,8 +79,9 @@ export default function TicketPage() {
       setResending(true);
       await ticketApi.resendTicket(Number(bookingId));
       alert('Ticket has been sent to your email!');
-    } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to resend ticket');
+    } catch (err: unknown) {
+      const apiError = err as { response?: { data?: { message?: string } } };
+      alert(apiError.response?.data?.message || 'Failed to resend ticket');
     } finally {
       setResending(false);
     }
@@ -145,7 +158,7 @@ export default function TicketPage() {
         <div className="bg-white rounded-lg shadow-lg overflow-hidden print:shadow-none">
           {/* Header */}
           <div className="bg-gradient-to-r from-blue-900 to-blue-600 text-white p-8 text-center">
-            <h1 className="text-3xl font-bold mb-2">🚌 Lanka Express</h1>
+            <h1 className="text-3xl font-bold mb-2">🚌 Bookකරා</h1>
             <p className="text-sm opacity-90">Your Booking is Confirmed!</p>
           </div>
 
@@ -269,8 +282,8 @@ export default function TicketPage() {
 
           {/* Footer */}
           <div className="bg-gray-50 border-t border-gray-200 p-6 text-center text-xs text-gray-600">
-            <p className="font-bold text-gray-900 mb-1">Lanka Express - Your Trusted Travel Partner</p>
-            <p className="mb-1">For support, contact us at support@lankaexpress.com</p>
+            <p className="font-bold text-gray-900 mb-1">Bookකරා - Your Trusted Travel Partner</p>
+            <p className="mb-1">For support, contact us at support@bookkara.lk</p>
             <p>Booking Date: {formatDate(ticket.booking_date)}</p>
           </div>
         </div>

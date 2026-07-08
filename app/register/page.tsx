@@ -6,10 +6,12 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { toast } from 'sonner';
+import { CredentialResponse, GoogleLogin } from '@react-oauth/google';
 import { useAuth } from '@/context/AuthContext';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
-import { Bus, Mail, Lock, User, Phone } from 'lucide-react';
+import BrandLogo from '@/components/layout/BrandLogo';
+import { Mail, Lock, User, Phone, AlertCircle } from 'lucide-react';
 
 const schema = z
   .object({
@@ -30,8 +32,9 @@ const schema = z
 type FormValues = z.infer<typeof schema>;
 
 export default function RegisterPage() {
-  const { register: registerUser } = useAuth();
+  const { register: registerUser, signInWithGoogle } = useAuth();
   const router = useRouter();
+  const hasGoogleClient = Boolean(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim());
 
   const {
     register,
@@ -50,38 +53,49 @@ export default function RegisterPage() {
     }
   };
 
+  const onGoogleSuccess = async (credentialResponse: CredentialResponse) => {
+    if (!credentialResponse.credential) {
+      toast.error('Google login did not return a credential. Please try again.');
+      return;
+    }
+
+    try {
+      await signInWithGoogle(credentialResponse.credential);
+      toast.success('Welcome to Bookකරා!');
+      router.push('/');
+    } catch (err: unknown) {
+      const apiErr = err as { response?: { data?: { message?: string } } };
+      toast.error(apiErr?.response?.data?.message ?? 'Google sign in failed.');
+    }
+  };
+
   return (
-    <div className="min-h-screen flex bg-background">
+    <div className="min-h-screen flex bg-gradient-to-b from-slate-50 to-orange-50/30">
       {/* Left panel */}
-      <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-secondary via-orange-500 to-amber-500 flex-col items-center justify-center p-12 relative overflow-hidden">
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-20 right-20 w-72 h-72 rounded-full bg-white" />
-          <div className="absolute bottom-10 left-10 w-64 h-64 rounded-full bg-primary" />
+      <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-[#0b3856] via-[#0c5460] to-[#075985] flex-col items-center justify-center p-12 relative overflow-hidden">
+        <div className="absolute inset-0 opacity-20">
+          <div className="absolute top-20 right-20 w-80 h-80 rounded-full bg-white/20 blur-3xl" />
+          <div className="absolute bottom-10 left-10 w-72 h-72 rounded-full bg-orange-300/30 blur-3xl" />
         </div>
         <div className="relative z-10 text-center">
-          <Link href="/" className="flex items-center gap-3 justify-center mb-8">
-            <div className="bg-white rounded-2xl p-3">
-              <Bus className="h-8 w-8 text-secondary" />
-            </div>
-            <span className="text-white font-extrabold text-3xl">
-              Lanka<span className="text-white/80">Express</span>
-            </span>
-          </Link>
+          <div className="flex justify-center mb-8">
+            <BrandLogo textClassName="text-white text-3xl" iconClassName="bg-white" />
+          </div>
           <h2 className="text-3xl font-bold text-white mb-4">
-            Start Booking Today
+            Create your travel account
           </h2>
           <p className="text-white/80 text-lg leading-relaxed max-w-sm">
-            Create your account and enjoy seamless bus ticket booking. Choose
-            your seat, pay online, and travel comfortably.
+            Join Bookකරා to search routes, compare daily schedules, pick your seat,
+            and complete secure bookings in minutes.
           </p>
           <div className="mt-10 space-y-3">
             {[
-              '✅ Free to register',
-              '✅ Book any trip instantly',
-              '✅ Secure card payments',
-              '✅ View booking history',
+                'Permanent schedules Monday to Sunday',
+              'Google or email registration',
+              'Real-time seat selection',
+              'Instant ticket confirmation',
             ].map((item) => (
-              <div key={item} className="text-white font-medium text-sm">
+              <div key={item} className="text-white font-medium text-sm bg-white/10 border border-white/15 rounded-xl py-2 px-3">
                 {item}
               </div>
             ))}
@@ -91,26 +105,47 @@ export default function RegisterPage() {
 
       {/* Right panel */}
       <div className="flex-1 flex items-center justify-center p-6">
-        <div className="w-full max-w-sm">
+        <div className="w-full max-w-sm bg-white border border-border rounded-2xl shadow-xl p-6 sm:p-8">
           {/* Mobile logo */}
-          <Link
-            href="/"
-            className="flex lg:hidden items-center gap-2 justify-center mb-8"
-          >
-            <div className="bg-primary rounded-xl p-1.5">
-              <Bus className="h-5 w-5 text-white" />
-            </div>
-            <span className="font-bold text-lg">
-              Lanka<span className="text-secondary">Express</span>
-            </span>
-          </Link>
+          <div className="lg:hidden flex justify-center mb-8">
+            <BrandLogo textClassName="text-lg" />
+          </div>
 
           <h1 className="text-2xl font-bold text-foreground mb-1">
             Create Account
           </h1>
           <p className="text-muted text-sm mb-8">
-            Register as a passenger to start booking tickets.
+            Register as a passenger and start booking with Bookකරා.
           </p>
+
+          <div className="mb-5 space-y-3">
+            {hasGoogleClient ? (
+              <GoogleLogin
+                onSuccess={onGoogleSuccess}
+                onError={() => toast.error('Google sign in failed. Please try again.')}
+                text="signup_with"
+                shape="pill"
+                size="large"
+                width="100%"
+              />
+            ) : (
+              <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                <div className="flex items-start gap-2">
+                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                  <div>
+                    <div className="font-semibold">Google sign-in is ready to use</div>
+                    <div className="text-xs mt-1 text-amber-800">
+                      Add <span className="font-mono">NEXT_PUBLIC_GOOGLE_CLIENT_ID</span> to the UI env file to display the Google button.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+            <div className="relative text-center text-xs text-muted">
+              <span className="bg-white px-3 relative z-10">or continue with email</span>
+              <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2 border-t border-border" />
+            </div>
+          </div>
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <Input
