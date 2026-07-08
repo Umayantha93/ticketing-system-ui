@@ -5,7 +5,8 @@ export interface User {
   name: string;
   service_name?: string; // For bus owners
   email: string;
-  phone_number: string;
+  phone_number: string | null;
+  google_id?: string;
   role: UserRole;
 }
 
@@ -24,6 +25,7 @@ export interface Bus {
 export interface Schedule {
   id: number;
   bus_id: number;
+  day_of_week: 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday' | 'Sunday';
   departure_time: string;
   estimated_arrival_time: string;
   origin: string;

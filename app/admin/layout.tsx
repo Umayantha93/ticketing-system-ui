@@ -8,6 +8,7 @@ import {
   Bus, LayoutDashboard, Users, Ticket, LogOut, Menu, X, Shield, TrendingUp
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import BrandLogo from '@/components/layout/BrandLogo';
 
 const navItems = [
   { href: '/admin/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
@@ -40,12 +41,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         )}
       >
         <div className="flex items-center justify-between px-5 py-5 border-b border-white/10">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="bg-secondary rounded-xl p-1.5">
-              <Bus className="h-5 w-5 text-white" />
-            </div>
-            <span className="text-white font-bold text-sm">Lanka<span className="text-secondary">Express</span></span>
-          </Link>
+          <BrandLogo textClassName="text-white text-sm" />
           <button
             onClick={() => setSidebarOpen(false)}
             className="lg:hidden text-white/60 hover:text-white"

@@ -6,7 +6,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { CreditCard, Lock, Calendar, User } from 'lucide-react';
 import Button from '@/components/ui/Button';
-import Input from '@/components/ui/Input';
 import { formatCurrency } from '@/lib/utils';
 import type { TripSeat } from '@/types';
 
@@ -68,7 +67,7 @@ export default function PaymentForm({
 
   const cardNum = watch('card_number') ?? '';
 
-  const onSubmit = async (data: FormValues) => {
+  const onSubmit = async () => {
     setLoading(true);
     try {
       // Form data is validated by zod schema
@@ -103,7 +102,7 @@ export default function PaymentForm({
           <div className="relative z-10 flex flex-col h-full justify-between">
             <div className="flex justify-between items-start">
               <div className="text-white/60 text-xs font-semibold uppercase tracking-wider">
-                Lanka Express Card
+                Bookකරා Card
               </div>
               <CreditCard className="h-7 w-7 text-white/70" />
             </div>

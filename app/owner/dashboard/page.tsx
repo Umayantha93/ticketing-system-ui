@@ -40,7 +40,7 @@ const mockStats: OwnerStats = {
       payment_method: 'card', payment_status: 'paid',
       passenger: { id: 3, name: 'Nimal Silva', email: 'nimal@example.com', phone_number: '', role: 'passenger' },
       trip: { id: 5, schedule_id: 1, departure_date: '2026-06-29', status: 'scheduled',
-        schedule: { id: 1, bus_id: 1, origin: 'Kandy', destination: 'Colombo', departure_time: '06:30', estimated_arrival_time: '09:30', price: 1200 } },
+        schedule: { id: 1, bus_id: 1, day_of_week: 'Monday', origin: 'Kandy', destination: 'Colombo', departure_time: '06:30', estimated_arrival_time: '09:30', price: 1200 } },
       seats: [
         { id: 1, trip_id: 5, seat_number: 'A1', status: 'booked' },
         { id: 2, trip_id: 5, seat_number: 'A2', status: 'booked' },
@@ -52,7 +52,7 @@ const mockStats: OwnerStats = {
       payment_method: 'card', payment_status: 'paid',
       passenger: { id: 4, name: 'Kamala Perera', email: 'kamala@example.com', phone_number: '', role: 'passenger' },
       trip: { id: 6, schedule_id: 2, departure_date: '2026-06-29', status: 'scheduled',
-        schedule: { id: 2, bus_id: 1, origin: 'Colombo', destination: 'Kandy', departure_time: '14:00', estimated_arrival_time: '17:00', price: 1200 } },
+        schedule: { id: 2, bus_id: 1, day_of_week: 'Thursday', origin: 'Colombo', destination: 'Kandy', departure_time: '14:00', estimated_arrival_time: '17:00', price: 1200 } },
       seats: [{ id: 3, trip_id: 6, seat_number: 'B3', status: 'booked' }],
     },
   ],
@@ -68,8 +68,12 @@ export default function OwnerDashboardPage() {
   useEffect(() => {
     ownerApi
       .getStats()
-      .then((res) => setStats(res.data))
-      .catch(() => setStats(mockStats)) // Fallback to mock data
+      .then((res) => {
+        setStats(res.data);
+      })
+      .catch(() => {
+        setStats(mockStats);
+      }) // Fallback to mock data
       .finally(() => setLoading(false));
   }, []);
 
@@ -132,7 +136,7 @@ export default function OwnerDashboardPage() {
       {/* Revenue chart */}
       <RevenueChart data={s.monthly_income} title="Monthly Revenue & Bookings" />
 
-      {/* Weekly summary */}
+      {/* Permanent schedule summary */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {s.weekly_income.map((w) => (
           <div
@@ -198,6 +202,22 @@ export default function OwnerDashboardPage() {
               ))}
             </div>
           )}
+        </CardBody>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <h3 className="font-semibold text-foreground">Schedules</h3>
+            <Link href="/owner/schedules" className="text-xs text-primary hover:underline font-medium">
+              Manage schedules →
+            </Link>
+          </div>
+        </CardHeader>
+        <CardBody>
+          <p className="text-sm text-muted">
+            Configure permanent Monday to Sunday schedules from the dedicated Schedules page.
+          </p>
         </CardBody>
       </Card>
 

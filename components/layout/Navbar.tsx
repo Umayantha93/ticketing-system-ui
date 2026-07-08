@@ -2,17 +2,17 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { Bus, Menu, X, User, LogOut, LayoutDashboard, Ticket } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import { Menu, X, LogOut, LayoutDashboard, Ticket } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { cn } from '@/lib/utils';
+import BrandLogo from '@/components/layout/BrandLogo';
 
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const pathname = usePathname();
-  const router = useRouter();
 
   const getDashboardLink = () => {
     if (user?.role === 'admin') return '/admin/dashboard';
@@ -31,14 +31,10 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="bg-secondary rounded-xl p-1.5">
-              <Bus className="h-5 w-5 text-white" />
-            </div>
-            <span className="text-white font-bold text-lg tracking-tight">
-              Lanka<span className="text-secondary">Express</span>
-            </span>
-          </Link>
+          <BrandLogo
+            textClassName="text-white text-lg"
+            containerClassName="group"
+          />
 
           {/* Desktop Nav Links */}
           <div className="hidden md:flex items-center gap-6">

@@ -36,7 +36,7 @@ const mockStats: AdminStats = {
   ],
   bus_owners: [
     {
-      id: 2, name: 'Anura Silva', service_name: 'Anura Bus Owners', email: 'owner@lankaexpress.com',
+      id: 2, name: 'Anura Silva', service_name: 'Anura Bus Owners', email: 'owner@bookkara.com',
       total_buses: 3, total_trips: 84, total_bookings: 648,
       total_revenue: 972000, platform_fee: 64800, net_earnings: 907200,
       weekly_income: [
@@ -78,7 +78,7 @@ const mockStats: AdminStats = {
       passenger: { id: 3, name: 'Nimal Silva', email: 'nimal@example.com', phone_number: '', role: 'passenger' },
       trip: {
         id: 5, schedule_id: 1, departure_date: '2026-06-29', status: 'scheduled',
-        schedule: { id: 1, bus_id: 1, origin: 'Kandy', destination: 'Colombo', departure_time: '06:30', estimated_arrival_time: '09:30', price: 1200 },
+        schedule: { id: 1, bus_id: 1, day_of_week: 'Monday', origin: 'Kandy', destination: 'Colombo', departure_time: '06:30', estimated_arrival_time: '09:30', price: 1200 },
       },
       seats: [
         { id: 1, trip_id: 5, seat_number: 'A1', status: 'booked' },
@@ -92,7 +92,7 @@ const mockStats: AdminStats = {
       passenger: { id: 4, name: 'Kamala Perera', email: 'kamala@example.com', phone_number: '', role: 'passenger' },
       trip: {
         id: 6, schedule_id: 2, departure_date: '2026-06-29', status: 'scheduled',
-        schedule: { id: 2, bus_id: 1, origin: 'Colombo', destination: 'Kandy', departure_time: '14:00', estimated_arrival_time: '17:00', price: 1200 },
+        schedule: { id: 2, bus_id: 1, day_of_week: 'Friday', origin: 'Colombo', destination: 'Kandy', departure_time: '14:00', estimated_arrival_time: '17:00', price: 1200 },
       },
       seats: [{ id: 3, trip_id: 6, seat_number: 'B3', status: 'booked' }],
     },
@@ -138,7 +138,7 @@ export default function AdminDashboardPage() {
           <h2 className="text-xl font-bold">System Overview</h2>
         </div>
         <p className="text-white/60 text-sm">
-          Complete financial and operational data for Lanka Express platform.
+          Complete financial and operational data for BookKara platform.
         </p>
       </div>
 

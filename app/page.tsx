@@ -1,47 +1,72 @@
+"use client";
+
+import { useState } from 'react';
+import Link from 'next/link';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import SearchForm from '@/components/trips/SearchForm';
-import { Bus, CreditCard, CheckCircle, Clock, Shield, Ticket } from 'lucide-react';
+import BookingGuideModal from '@/components/ui/BookingGuideModal';
+import { Bus, CreditCard, CheckCircle, Clock, Shield, Ticket, Compass, CalendarCheck2, PlayCircle } from 'lucide-react';
 
 export default function HomePage() {
+  const [showGuide, setShowGuide] = useState(false);
+
   return (
     <div className="flex flex-col min-h-screen">
       <Navbar />
 
       {/* Hero Section */}
-      <section className="relative bg-gradient-to-br from-primary via-primary-light to-[#0f2540] overflow-hidden">
-        <div className="absolute inset-0 opacity-5">
-          <div className="absolute top-10 left-10 w-72 h-72 rounded-full bg-white" />
-          <div className="absolute bottom-10 right-10 w-96 h-96 rounded-full bg-white" />
+      <section className="relative bg-gradient-to-br from-[#05243a] via-[#0b3856] to-[#0c5460] overflow-hidden">
+        <div className="absolute inset-0 opacity-20">
+          <div className="absolute -top-6 left-10 w-80 h-80 rounded-full bg-white/20 blur-3xl" />
+          <div className="absolute bottom-0 right-0 w-96 h-96 rounded-full bg-orange-300/20 blur-3xl" />
         </div>
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-20 sm:py-28">
-          <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 bg-white/10 text-white/90 text-xs font-semibold px-3 py-1.5 rounded-full border border-white/20 mb-6">
+          <div className="max-w-3xl">
+            <div className="inline-flex items-center gap-2 bg-white/10 text-white/90 text-xs font-semibold px-3 py-1.5 rounded-full border border-white/20 mb-5">
               <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
-              Online Ticket Booking · Kandy ↔ Colombo
+              Powered by Bookකරා · Live bus seat availability
             </div>
 
-            <h1 className="text-4xl sm:text-5xl font-extrabold text-white leading-tight tracking-tight mb-4">
-              Travel Sri Lanka{' '}
-              <span className="text-secondary">Comfortably</span>
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-white leading-tight tracking-tight mb-4">
+              Find buses faster,
+              <span className="text-orange-300 block">book smarter.</span>
             </h1>
             <p className="text-lg text-white/75 mb-10 leading-relaxed">
-              Book your Kandy–Colombo bus seats online in minutes. Secure card
-              payments, instant confirmation, and the best A/C coaches.
+              Bookකරා gives you route insights, real seat maps, schedule choices for every day,
+              secure payments, and instant ticket confirmation in one flow.
             </p>
 
-            <div className="flex flex-wrap gap-8 mb-10">
+            <div className="flex flex-wrap gap-8 mb-8">
               {[
-                { label: 'Daily Trips', value: '12+' },
-                { label: 'Happy Passengers', value: '50K+' },
-                { label: 'On-time Rate', value: '97%' },
+                { label: 'Routes Active', value: '36+' },
+                { label: 'Monthly Tickets', value: '82K+' },
+                { label: 'On-time Rating', value: '97.4%' },
+                { label: 'Repeat Riders', value: '64%' },
               ].map(({ label, value }) => (
                 <div key={label} className="text-white">
                   <div className="text-2xl font-bold">{value}</div>
                   <div className="text-xs text-white/60">{label}</div>
                 </div>
               ))}
+            </div>
+
+            <div className="flex flex-wrap gap-3 mb-12">
+              <button
+                onClick={() => setShowGuide(true)}
+                className="inline-flex items-center gap-2 bg-white text-primary font-semibold px-5 py-3 rounded-xl hover:bg-slate-100 transition-colors"
+              >
+                <PlayCircle className="h-4 w-4" />
+                Watch Booking Guide
+              </button>
+              <Link
+                href="/trips"
+                className="inline-flex items-center gap-2 bg-white/10 border border-white/20 text-white font-semibold px-5 py-3 rounded-xl hover:bg-white/20 transition-colors"
+              >
+                <Compass className="h-4 w-4" />
+                Explore Trips
+              </Link>
             </div>
           </div>
 
@@ -56,21 +81,21 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-12">
             <h2 className="text-2xl sm:text-3xl font-bold text-foreground">
-              Why Book With Lanka Express?
+              Why ride with Bookකරා?
             </h2>
             <p className="mt-2 text-muted text-sm">
-              The fastest and safest way to book your bus ticket online
+              Built for real commuters with practical details before you pay
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {[
-              { icon: Ticket, title: 'Choose Your Seat', desc: 'Interactive seat map — pick the exact seat you want, just like booking a flight.', color: 'bg-blue-50 text-primary' },
+              { icon: Ticket, title: 'Choose Exact Seats', desc: 'Interactive seat layout with real-time availability and selected-seat totals.', color: 'bg-blue-50 text-primary' },
               { icon: CreditCard, title: 'Secure Card Payment', desc: 'SSL-encrypted card payments. Visa, Mastercard and Amex accepted. No cash needed.', color: 'bg-orange-50 text-secondary' },
               { icon: CheckCircle, title: 'Instant Confirmation', desc: 'Get your booking reference immediately. No waiting, no uncertainty.', color: 'bg-emerald-50 text-accent' },
-              { icon: Clock, title: 'Real-time Availability', desc: 'See live seat availability. We enforce the 70% capacity rule for passenger safety.', color: 'bg-purple-50 text-purple-600' },
-              { icon: Shield, title: 'Government Compliant', desc: 'All bookings comply with Sri Lanka transport authority regulations.', color: 'bg-rose-50 text-rose-600' },
-              { icon: Bus, title: 'Premium A/C Coaches', desc: 'Air-conditioned luxury coaches with WiFi on the scenic Kandy–Colombo highway.', color: 'bg-teal-50 text-teal-600' },
+              { icon: CalendarCheck2, title: 'Permanent Bus Schedules', desc: 'View Monday to Sunday departures that are valid for any travel date.', color: 'bg-violet-50 text-violet-600' },
+              { icon: Clock, title: 'Reliable Timing', desc: 'Compare departure and ETA at a glance before finalizing your booking.', color: 'bg-rose-50 text-rose-600' },
+              { icon: Shield, title: 'Trusted Platform', desc: 'Identity-safe logins and booking history with clear ticket references.', color: 'bg-teal-50 text-teal-600' },
             ].map(({ icon: Icon, title, desc, color }) => (
               <div key={title} className="bg-card rounded-2xl border border-border p-6 hover:shadow-md transition-shadow">
                 <div className={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 ${color}`}>
@@ -88,13 +113,13 @@ export default function HomePage() {
       <section className="py-16 bg-gradient-to-b from-white to-slate-50">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center">
           <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-10">
-            Book in 3 Simple Steps
+            Booking in 3 simple steps
           </h2>
           <div className="grid sm:grid-cols-3 gap-8">
             {[
-              { step: '01', title: 'Search Your Trip', desc: 'Enter your route (Kandy ↔ Colombo) and travel date.' },
-              { step: '02', title: 'Pick Your Seat', desc: 'See the interactive seat map. Choose your preferred seat visually.' },
-              { step: '03', title: 'Pay & Confirm', desc: 'Pay securely by card and receive instant booking confirmation.' },
+              { step: '01', title: 'Search Route', desc: 'Set your from/to and date, then compare available bus timings.' },
+              { step: '02', title: 'Select Seats', desc: 'Pick from the live seat map and review total price instantly.' },
+              { step: '03', title: 'Confirm Ticket', desc: 'Finish payment and receive a booking reference immediately.' },
             ].map(({ step, title, desc }) => (
               <div key={step} className="flex flex-col items-center text-center">
                 <div className="w-16 h-16 rounded-2xl bg-primary flex items-center justify-center mb-4 shadow-lg shadow-primary/30">
@@ -111,14 +136,16 @@ export default function HomePage() {
       {/* CTA */}
       <section className="py-12 bg-secondary">
         <div className="max-w-3xl mx-auto px-4 text-center">
-          <h2 className="text-2xl font-bold text-white mb-2">Ready to Travel?</h2>
-          <p className="text-white/80 mb-6">Limited seats fill up fast. Book your ticket now.</p>
-          <a href="/trips" className="inline-flex items-center gap-2 bg-white text-secondary font-bold px-8 py-3.5 rounded-xl hover:bg-slate-50 transition-colors shadow-lg">
+          <h2 className="text-2xl font-bold text-white mb-2">Ready for your next ride?</h2>
+          <p className="text-white/80 mb-6">Search schedules, pick seats, and lock your ticket in minutes.</p>
+          <Link href="/trips" className="inline-flex items-center gap-2 bg-white text-secondary font-bold px-8 py-3.5 rounded-xl hover:bg-slate-50 transition-colors shadow-lg">
             <Bus className="h-5 w-5" />
             Search Available Trips
-          </a>
+          </Link>
         </div>
       </section>
+
+      <BookingGuideModal open={showGuide} onClose={() => setShowGuide(false)} />
 
       <Footer />
     </div>

@@ -19,6 +19,7 @@ type Action =
 interface AuthContextType extends AuthState {
   login: (email: string, password: string) => Promise<User>;
   register: (data: RegisterData) => Promise<void>;
+  signInWithGoogle: (idToken: string) => Promise<User>;
   logout: () => void;
 }
 
@@ -113,6 +114,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     dispatch({ type: 'LOGIN', user, token });
   }, []);
 
+  const signInWithGoogle = useCallback(async (idToken: string): Promise<User> => {
+    const res = await authApi.googleSignIn(idToken);
+    const { token, user } = res.data as { token: string; user: User };
+    localStorage.setItem('auth_token', token);
+    localStorage.setItem('auth_user', JSON.stringify(user));
+    dispatch({ type: 'LOGIN', user, token });
+    return user;
+  }, []);
+
   const logout = useCallback(() => {
     authApi.logout().catch(() => {}); // fire and forget
     localStorage.removeItem('auth_token');
@@ -122,7 +132,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [router]);
 
   return (
-    <AuthContext.Provider value={{ ...state, login, register, logout }}>
+    <AuthContext.Provider value={{ ...state, login, register, signInWithGoogle, logout }}>
       {children}
     </AuthContext.Provider>
   );
