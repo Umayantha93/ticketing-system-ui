@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Bus } from 'lucide-react';
+import Image from 'next/image';
 import { cn } from '@/lib/utils';
 
 interface BrandLogoProps {
@@ -17,12 +17,15 @@ export default function BrandLogo({
 }: BrandLogoProps) {
   const content = (
     <>
-      <div className={cn('rounded-xl p-1.5 bg-secondary shadow-sm', iconClassName)}>
-        <Bus className="h-5 w-5 text-white" />
-      </div>
-      <span className={cn('font-bold tracking-tight', textClassName)}>
-        Bookකරා
-      </span>
+      <Image
+        src="/bookkara-logo.svg"
+        alt="BookKara"
+        width={168}
+        height={42}
+        className={cn('h-9 w-auto', iconClassName)}
+        priority
+      />
+      {textClassName ? <span className={cn('sr-only', textClassName)}>BookKara</span> : null}
     </>
   );
 
