@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import SearchForm from '@/components/trips/SearchForm';
@@ -23,7 +24,8 @@ export default function HomePage() {
         </div>
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-20 sm:py-28">
-          <div className="max-w-3xl">
+          <div className="grid lg:grid-cols-12 gap-8 items-start">
+            <div className="lg:col-span-7 max-w-3xl">
             <div className="inline-flex items-center gap-2 bg-white/10 text-white/90 text-xs font-semibold px-3 py-1.5 rounded-full border border-white/20 mb-5">
               <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
               Powered by Bookකරා · Live bus seat availability
@@ -68,9 +70,25 @@ export default function HomePage() {
                 Explore Trips
               </Link>
             </div>
+            </div>
+
+            <div className="hidden lg:block lg:col-span-5">
+              <div className="rounded-3xl border border-white/20 bg-white/10 backdrop-blur-xl p-4 shadow-2xl">
+                <div className="rounded-2xl bg-slate-950/35 border border-white/10 p-3">
+                  <Image
+                    src="/hero-illustration.svg"
+                    alt="BookKara bus booking illustration"
+                    width={640}
+                    height={520}
+                    className="w-full h-auto rounded-xl"
+                    priority
+                  />
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div className="max-w-3xl">
+          <div className="max-w-5xl mt-8">
             <SearchForm large />
           </div>
         </div>

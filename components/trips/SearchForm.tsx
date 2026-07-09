@@ -28,6 +28,7 @@ interface SearchFormProps {
 export default function SearchForm({ large, defaultValues }: SearchFormProps) {
   const router = useRouter();
   const [today, setToday] = useState('');
+  const isLarge = Boolean(large);
 
   const {
     register,
@@ -72,9 +73,9 @@ export default function SearchForm({ large, defaultValues }: SearchFormProps) {
       onSubmit={handleSubmit(onSubmit)}
       className={`bg-white rounded-2xl shadow-lg border border-border p-5 ${large ? 'p-6' : ''}`}
     >
-      <div className={`grid gap-4 ${large ? 'sm:grid-cols-4' : 'sm:grid-cols-3'}`}>
+      <div className={`grid gap-4 ${large ? 'sm:grid-cols-12' : 'sm:grid-cols-3'}`}>
         {/* Origin */}
-        <div className="flex flex-col gap-1.5">
+        <div className={`flex flex-col gap-1.5 ${isLarge ? 'sm:col-span-3' : ''}`}>
           <label className="text-xs font-semibold text-muted uppercase tracking-wider flex items-center gap-1.5">
             <MapPin className="h-3.5 w-3.5 text-primary" /> From
           </label>
@@ -90,7 +91,7 @@ export default function SearchForm({ large, defaultValues }: SearchFormProps) {
         </div>
 
         {/* Swap button + Destination */}
-        <div className="flex flex-col gap-1.5">
+        <div className={`flex flex-col gap-1.5 ${isLarge ? 'sm:col-span-4' : ''}`}>
           <label className="text-xs font-semibold text-muted uppercase tracking-wider flex items-center gap-1.5">
             <MapPin className="h-3.5 w-3.5 text-secondary" /> To
           </label>
@@ -114,7 +115,7 @@ export default function SearchForm({ large, defaultValues }: SearchFormProps) {
         </div>
 
         {/* Date */}
-        <div className="flex flex-col gap-1.5">
+        <div className={`flex flex-col gap-1.5 ${isLarge ? 'sm:col-span-3' : ''}`}>
           <label className="text-xs font-semibold text-muted uppercase tracking-wider flex items-center gap-1.5">
             <Calendar className="h-3.5 w-3.5 text-primary" /> Date
           </label>
@@ -130,8 +131,8 @@ export default function SearchForm({ large, defaultValues }: SearchFormProps) {
         </div>
 
         {/* Search button */}
-        <div className={`flex flex-col justify-end ${large ? '' : 'sm:col-span-3'}`}>
-          <Button type="submit" size={large ? 'lg' : 'md'} className="w-full">
+        <div className={`flex flex-col justify-end ${isLarge ? 'sm:col-span-2' : 'sm:col-span-3'}`}>
+          <Button type="submit" size={isLarge ? 'md' : 'md'} className={isLarge ? 'w-full px-4' : 'w-full'}>
             <Search className="h-4 w-4" />
             Search Trips
           </Button>

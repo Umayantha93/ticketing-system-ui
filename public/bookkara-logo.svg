@@ -1,0 +1,12 @@
+<svg width="220" height="56" viewBox="0 0 220 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="2" y="4" width="48" height="48" rx="14" fill="#EA580C"/>
+  <rect x="12" y="16" width="28" height="20" rx="6" fill="white"/>
+  <rect x="16" y="20" width="8" height="6" rx="1.5" fill="#0C4A6E"/>
+  <rect x="26" y="20" width="10" height="6" rx="1.5" fill="#0C4A6E"/>
+  <rect x="15" y="30" width="21" height="3" rx="1.5" fill="#0C4A6E"/>
+  <circle cx="18" cy="38" r="3" fill="#0C4A6E"/>
+  <circle cx="34" cy="38" r="3" fill="#0C4A6E"/>
+
+  <text x="62" y="28" font-size="22" font-family="Manrope, Segoe UI, Arial, sans-serif" font-weight="800" fill="#102335" letter-spacing="0.2">BookKara</text>
+  <text x="62" y="44" font-size="9" font-family="Manrope, Segoe UI, Arial, sans-serif" font-weight="600" fill="#64748B" letter-spacing="1.2">SMART BUS BOOKING</text>
+</svg>
