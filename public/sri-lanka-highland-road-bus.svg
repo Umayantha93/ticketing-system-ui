@@ -1,0 +1,87 @@
+<svg width="1600" height="1200" viewBox="0 0 1600 1200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#173b63"/>
+      <stop offset="48%" stop-color="#3c6f9f"/>
+      <stop offset="100%" stop-color="#9cc5d9"/>
+    </linearGradient>
+    <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="hillDark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#11412d"/>
+      <stop offset="100%" stop-color="#2d6b39"/>
+    </linearGradient>
+    <linearGradient id="hillLight" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2c7b46"/>
+      <stop offset="100%" stop-color="#75b05f"/>
+    </linearGradient>
+    <linearGradient id="road" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2d3138"/>
+      <stop offset="100%" stop-color="#1b1d22"/>
+    </linearGradient>
+    <linearGradient id="roadGlow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="busBody" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1b5f84"/>
+      <stop offset="100%" stop-color="#09304d"/>
+    </linearGradient>
+    <linearGradient id="busWindow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d9f2ff" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#8ec6dd" stop-opacity="0.7"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#03111f" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="1200" fill="url(#sky)"/>
+  <circle cx="1260" cy="220" r="86" fill="#fff3be" fill-opacity="0.9"/>
+  <ellipse cx="600" cy="250" rx="210" ry="80" fill="#ffffff" fill-opacity="0.18"/>
+  <ellipse cx="880" cy="320" rx="310" ry="120" fill="#ffffff" fill-opacity="0.12"/>
+  <rect y="0" width="1600" height="500" fill="url(#mist)"/>
+
+  <path d="M0 760C160 700 280 610 390 560C520 500 700 450 860 470C1030 492 1130 590 1260 610C1390 630 1490 595 1600 530V1200H0V760Z" fill="url(#hillDark)"/>
+  <path d="M0 820C120 760 210 710 350 640C520 556 680 520 820 540C965 562 1100 690 1260 720C1400 746 1505 716 1600 670V1200H0V820Z" fill="url(#hillLight)"/>
+  <path d="M0 930C140 860 260 806 390 740C530 668 705 655 845 692C1000 734 1120 840 1260 870C1390 898 1490 882 1600 840V1200H0V930Z" fill="#204b2a"/>
+
+  <path d="M120 1200C210 1040 330 910 460 810C625 684 760 632 920 656C1080 680 1175 794 1270 922C1328 1000 1368 1085 1400 1200H120Z" fill="url(#road)"/>
+  <path d="M250 1200C320 1080 420 980 520 900C640 806 710 766 810 774C915 782 985 850 1060 952C1112 1022 1150 1104 1178 1200H250Z" fill="url(#roadGlow)"/>
+  <path d="M760 1200C792 1114 818 1045 846 986C874 926 915 860 975 820L1002 838C944 878 905 940 882 994C861 1046 840 1118 820 1200H760Z" fill="#f5f1de" fill-opacity="0.75"/>
+  <path d="M916 1200C946 1116 972 1045 1000 986C1028 924 1068 860 1126 820L1154 839C1100 878 1060 940 1036 995C1014 1046 994 1118 975 1200H916Z" fill="#f5f1de" fill-opacity="0.75"/>
+
+  <g filter="url(#shadow)">
+    <g transform="translate(1010 760) rotate(-6)">
+      <rect x="0" y="52" width="300" height="138" rx="30" fill="url(#busBody)"/>
+      <path d="M38 78H262C272 78 280 86 280 96V134H20V96C20 86 28 78 38 78Z" fill="url(#busWindow)"/>
+      <path d="M20 132H280V158C280 170 270 180 258 180H42C30 180 20 170 20 158V132Z" fill="#e7f3fa" fill-opacity="0.12"/>
+      <rect x="35" y="94" width="52" height="34" rx="5" fill="#d9f2ff" fill-opacity="0.85"/>
+      <rect x="93" y="94" width="52" height="34" rx="5" fill="#d9f2ff" fill-opacity="0.72"/>
+      <rect x="151" y="94" width="52" height="34" rx="5" fill="#d9f2ff" fill-opacity="0.72"/>
+      <rect x="209" y="94" width="43" height="34" rx="5" fill="#d9f2ff" fill-opacity="0.72"/>
+      <rect x="245" y="62" width="24" height="54" rx="10" fill="#0a253a"/>
+      <rect x="255" y="50" width="9" height="24" rx="4" fill="#0a253a"/>
+      <circle cx="72" cy="194" r="30" fill="#0a253a"/>
+      <circle cx="72" cy="194" r="14" fill="#cfd8e3"/>
+      <circle cx="226" cy="194" r="30" fill="#0a253a"/>
+      <circle cx="226" cy="194" r="14" fill="#cfd8e3"/>
+      <path d="M20 72C36 48 56 36 78 36H230C250 36 268 48 280 72H20Z" fill="#0f4768"/>
+      <path d="M36 66C48 52 62 46 82 46H220C238 46 252 52 264 66H36Z" fill="#2a86b8" fill-opacity="0.65"/>
+      <path d="M40 84H258" stroke="#f6b84e" stroke-width="6" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <g fill="#f6f0db" fill-opacity="0.78">
+    <circle cx="220" cy="520" r="7"/>
+    <circle cx="260" cy="470" r="8"/>
+    <circle cx="315" cy="430" r="7"/>
+    <circle cx="1280" cy="480" r="7"/>
+    <circle cx="1338" cy="442" r="8"/>
+    <circle cx="1395" cy="415" r="6"/>
+  </g>
+
+  <path d="M0 1070C120 1035 240 1020 370 1038C500 1056 608 1102 720 1130C840 1158 970 1162 1110 1120C1240 1082 1340 1046 1600 1004V1200H0V1070Z" fill="#16351e" fill-opacity="0.85"/>
+</svg>

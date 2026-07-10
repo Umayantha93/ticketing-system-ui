@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import SearchForm from '@/components/trips/SearchForm';
@@ -17,7 +16,16 @@ export default function HomePage() {
       <Navbar />
 
       {/* Hero Section */}
-      <section className="relative bg-gradient-to-br from-[#05243a] via-[#0b3856] to-[#0c5460] overflow-hidden">
+      <section
+        className="relative overflow-visible pb-24"
+        style={{
+          backgroundImage:
+            "linear-gradient(135deg, rgba(3, 18, 37, 0.94), rgba(5, 36, 58, 0.74) 42%, rgba(11, 56, 86, 0.45)), url('/sri-lanka-highland-road-bus.svg')",
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat',
+        }}
+      >
         <div className="absolute inset-0 opacity-20">
           <div className="absolute -top-6 left-10 w-80 h-80 rounded-full bg-white/20 blur-3xl" />
           <div className="absolute bottom-0 right-0 w-96 h-96 rounded-full bg-orange-300/20 blur-3xl" />
@@ -73,16 +81,23 @@ export default function HomePage() {
             </div>
 
             <div className="hidden lg:block lg:col-span-5">
-              <div className="rounded-3xl border border-white/20 bg-white/10 backdrop-blur-xl p-4 shadow-2xl">
-                <div className="rounded-2xl bg-slate-950/35 border border-white/10 p-3">
-                  <Image
-                    src="/hero-illustration.svg"
-                    alt="BookKara bus booking illustration"
-                    width={640}
-                    height={520}
-                    className="w-full h-auto rounded-xl"
-                    priority
-                  />
+              <div className="relative min-h-[30rem] overflow-hidden rounded-[2rem] border border-white/20 bg-white/10 backdrop-blur-xl p-4 shadow-2xl">
+                <div
+                  className="absolute inset-0 bg-cover bg-center"
+                  style={{
+                    backgroundImage:
+                      "url('/sri-lanka-highland-road-bus.svg')",
+                  }}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#03111f]/90 via-[#03111f]/18 to-transparent" />
+                <div className="relative z-10 flex h-full items-end">
+                  <div className="max-w-sm rounded-2xl border border-white/20 bg-white/10 p-4 text-white backdrop-blur-md">
+                    <p className="text-xs font-semibold uppercase tracking-[0.35em] text-white/70">Sri Lanka</p>
+                    <h2 className="mt-2 text-2xl font-bold leading-tight">Highland road journeys</h2>
+                    <p className="mt-2 text-sm leading-relaxed text-white/75">
+                      A scenic bus-route backdrop for your journey search across Sri Lanka.
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>

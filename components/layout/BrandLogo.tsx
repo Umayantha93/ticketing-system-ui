@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import Image from 'next/image';
 import { cn } from '@/lib/utils';
 
 interface BrandLogoProps {
@@ -17,13 +16,12 @@ export default function BrandLogo({
 }: BrandLogoProps) {
   const content = (
     <>
-      <Image
+      <img
         src="/bookkara-logo.svg"
         alt="BookKara"
         width={168}
         height={42}
         className={cn('h-9 w-auto', iconClassName)}
-        priority
       />
       {textClassName ? <span className={cn('sr-only', textClassName)}>BookKara</span> : null}
     </>

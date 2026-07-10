@@ -43,7 +43,7 @@ function TripsContent() {
       <div className="bg-primary/5 border-b border-border py-6">
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
           <SearchForm
-            defaultValues={{ origin: origin as 'Colombo' | 'Kandy', destination: destination as 'Colombo' | 'Kandy', date }}
+            defaultValues={{ origin, destination, date }}
           />
         </div>
       </div>

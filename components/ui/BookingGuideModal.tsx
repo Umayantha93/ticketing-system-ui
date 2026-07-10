@@ -100,7 +100,7 @@ export default function BookingGuideModal({
           <div className="lg:col-span-3 p-3 bg-gradient-to-br from-[#fff7ed] via-[#fff] to-[#eff6ff]">
             <div className="rounded-xl border border-slate-200 bg-white shadow-lg p-2.5 space-y-2.5">
               <div className="grid sm:grid-cols-4 gap-2">
-                {['From: Kandy', 'To: Colombo', 'Date: 2026-07-10', 'Search Trips'].map((item, idx) => (
+                {['From: Kandy', 'To: Pettah Bus Stand (Colombo)', 'Date: 2026-07-10', 'Search Trips'].map((item, idx) => (
                   <div
                     key={item}
                     className={`rounded-xl border px-2.5 py-1.5 text-[11px] font-medium transition-all ${
@@ -118,7 +118,7 @@ export default function BookingGuideModal({
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-xs text-muted">Trip option</p>
-                    <p className="text-xs font-semibold text-foreground">Kandy to Colombo - 13:20</p>
+                    <p className="text-xs font-semibold text-foreground">Kandy to Pettah Bus Stand - 13:20</p>
                   </div>
                   <div className={`text-xs font-semibold ${activeStep === 1 ? 'text-primary' : 'text-muted'}`}>
                     Rs. 1,260

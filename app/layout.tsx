@@ -4,6 +4,7 @@ import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { Toaster } from "sonner";
 import GoogleAuthProvider from "@/components/providers/GoogleAuthProvider";
+import ServiceWorkerCleanup from "@/components/providers/ServiceWorkerCleanup";
 
 const manrope = Manrope({
   variable: "--font-manrope",
@@ -27,6 +28,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${manrope.variable} ${spaceGrotesk.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-background text-foreground">
+        <ServiceWorkerCleanup />
         <GoogleAuthProvider>
           <AuthProvider>
             {children}
