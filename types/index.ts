@@ -14,6 +14,7 @@ export interface Bus {
   id: number;
   user_id: number;
   bus_number_plate: string;
+  phone_number: string | null;
   model: string;
   total_seats: number;
   layout_type: '2x2' | '2x1';

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Clock, MapPin, Bus, Users, ArrowRight, Wifi, Snowflake } from 'lucide-react';
+import { MapPin, Bus, Users, ArrowRight, Snowflake } from 'lucide-react';
 import type { Trip } from '@/types';
 import {
   formatTime,
@@ -8,6 +8,7 @@ import {
   calculateMaxBookableSeats,
   getBookedSeatsCount,
   getDurationString,
+  parsePrice,
 } from '@/lib/utils';
 import Badge from '@/components/ui/Badge';
 
@@ -24,7 +25,7 @@ export default function TripCard({ trip }: TripCardProps) {
   const maxBookable = calculateMaxBookableSeats(bus.total_seats);
   const booked = getBookedSeatsCount(seats);
   const available = Math.max(0, maxBookable - booked);
-  const onlinePrice = calculateOnlinePrice(schedule.price);
+  const onlinePrice = calculateOnlinePrice(parsePrice(schedule.price));
   const occupancyPct = Math.round((booked / maxBookable) * 100);
 
   const statusVariant =
@@ -88,9 +89,6 @@ export default function TripCard({ trip }: TripCardProps) {
             <div className="text-xl font-bold text-primary">
               {formatCurrency(onlinePrice)}
             </div>
-            <div className="text-xs text-muted line-through">
-              {formatCurrency(schedule.price)}
-            </div>
             <div className="text-[10px] text-secondary font-medium">per seat</div>
           </div>
         </div>
@@ -107,10 +105,6 @@ export default function TripCard({ trip }: TripCardProps) {
           <div className="flex items-center gap-1 text-xs text-muted">
             <Snowflake className="h-3 w-3 text-blue-400" />
             A/C
-          </div>
-          <div className="flex items-center gap-1 text-xs text-muted">
-            <Wifi className="h-3 w-3 text-green-500" />
-            WiFi
           </div>
         </div>
 

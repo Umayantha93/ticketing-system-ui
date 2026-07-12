@@ -33,7 +33,8 @@ export default function Navbar() {
           {/* Logo */}
           <BrandLogo
             textClassName="text-white text-lg"
-            containerClassName="group"
+            iconClassName="h-10 md:h-12 w-auto"
+            containerClassName="group -ml-1"
           />
 
           {/* Desktop Nav Links */}

@@ -63,7 +63,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-white/50">
-          <span>© {new Date().getFullYear()} Bookකරා. All rights reserved.</span>
+          <span>© {new Date().getFullYear()} BookKara. All rights reserved.</span>
           <span>Card payments only · Secure booking</span>
         </div>
       </div>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useRouter } from 'next/navigation';
@@ -76,7 +76,7 @@ const LOCATION_OPTIONS: LocationOption[] = [
 const normalizeLocationValue = (value: string) =>
   ({
     Colombo: 'Pettah Bus Stand',
-    'Kurunegala': 'Kurunagala',
+    Kurunegala: 'Kurunagala',
     'Nuwara Eliya': 'Nuwaraeliya',
   }[value] ?? value);
 
@@ -111,51 +111,40 @@ interface SearchFormProps {
 
 export default function SearchForm({ large, defaultValues }: SearchFormProps) {
   const router = useRouter();
-  const [today, setToday] = useState('');
-  const [originQuery, setOriginQuery] = useState('');
-  const [destinationQuery, setDestinationQuery] = useState('');
+  const today = format(new Date(), 'yyyy-MM-dd');
+  const normalizedDefaultOrigin = normalizeLocationValue(defaultValues?.origin ?? 'Kandy');
+  const normalizedDefaultDestination = normalizeLocationValue(defaultValues?.destination ?? 'Pettah Bus Stand');
+  const defaultDate = defaultValues?.date ?? today;
+
+  const defaultOriginOption = findLocationByValue(normalizedDefaultOrigin);
+  const defaultDestinationOption = findLocationByValue(normalizedDefaultDestination);
+  const [originQuery, setOriginQuery] = useState(
+    defaultOriginOption ? getLocationDisplayText(defaultOriginOption) : normalizedDefaultOrigin
+  );
+  const [destinationQuery, setDestinationQuery] = useState(
+    defaultDestinationOption ? getLocationDisplayText(defaultDestinationOption) : normalizedDefaultDestination
+  );
   const [activeField, setActiveField] = useState<'origin' | 'destination' | null>(null);
-  const rootRef = useRef<HTMLDivElement | null>(null);
+  const rootRef = useRef<HTMLFormElement | null>(null);
   const isLarge = Boolean(large);
 
   const {
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
-      origin: normalizeLocationValue(defaultValues?.origin ?? 'Kandy'),
-      destination: normalizeLocationValue(defaultValues?.destination ?? 'Pettah Bus Stand'),
-      date: defaultValues?.date ?? '',
+      origin: normalizedDefaultOrigin,
+      destination: normalizedDefaultDestination,
+      date: defaultDate,
     },
   });
 
-  useEffect(() => {
-    const currentDate = format(new Date(), 'yyyy-MM-dd');
-    setToday(currentDate);
-    if (!defaultValues?.date) {
-      setValue('date', currentDate);
-    }
-  }, [defaultValues?.date, setValue]);
-
-  const origin = watch('origin');
-  const destination = watch('destination');
-
-  useEffect(() => {
-    const initialOrigin = findLocationByValue(normalizeLocationValue(origin));
-    const initialDestination = findLocationByValue(normalizeLocationValue(destination));
-
-    if (initialOrigin) {
-      setOriginQuery(getLocationDisplayText(initialOrigin));
-    }
-
-    if (initialDestination) {
-      setDestinationQuery(getLocationDisplayText(initialDestination));
-    }
-  }, [destination, origin]);
+  const origin = useWatch({ control, name: 'origin' });
+  const destination = useWatch({ control, name: 'destination' });
 
   useEffect(() => {
     const onDocumentClick = (event: MouseEvent) => {
