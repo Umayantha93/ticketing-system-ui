@@ -17,7 +17,7 @@ export default function BrandLogo({
   const content = (
     <>
       <img
-        src="/bookkara-logo.png"
+        src="/bookkara-logo.svg"
         alt="BookKara"
         width={168}
         height={42}

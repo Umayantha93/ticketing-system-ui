@@ -3,6 +3,7 @@ import { twMerge } from 'tailwind-merge';
 import { format, parseISO } from 'date-fns';
 
 export const SERVICE_CHARGE = 400;
+export const VAT_RATE = 0.18;
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -51,12 +52,18 @@ export function calculateOnlinePrice(basePrice: number): number {
 }
 
 export function calculateVAT(basePrice: number): number {
-  // VAT is intentionally excluded from ticket pricing for now.
-  return 0;
+  const subTotal = calculateOnlinePrice(basePrice);
+  return Math.round(subTotal * VAT_RATE * 100) / 100;
 }
 
 export function getPriceWithoutVAT(basePrice: number): number {
   return Math.round((parsePrice(basePrice) + SERVICE_CHARGE) * 100) / 100;
+}
+
+export function calculatePriceWithVAT(basePrice: number): number {
+  const subTotal = calculateOnlinePrice(basePrice);
+  const vat = calculateVAT(basePrice);
+  return Math.round((subTotal + vat) * 100) / 100;
 }
 
 export function calculateMaxBookableSeats(totalSeats: number): number {

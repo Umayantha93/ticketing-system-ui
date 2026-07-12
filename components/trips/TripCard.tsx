@@ -140,7 +140,7 @@ export default function TripCard({ trip }: TripCardProps) {
                 : 'bg-primary text-white hover:bg-primary-light shadow-sm hover:shadow-md'
             }`}
           >
-            {available === 0 ? 'Sold Out' : 'Select Seats'}
+            {available === 0 ? 'Sold Out' : 'Book Now'}
             {available > 0 && <ArrowRight className="h-3.5 w-3.5" />}
           </Link>
         </div>

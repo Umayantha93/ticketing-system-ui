@@ -21,9 +21,9 @@ export const metadata: Metadata = {
   description:
     "Discover buses, compare schedules, and book seats in minutes with BookKara.",
   icons: {
-    icon: "/bookkara-logo.png",
-    shortcut: "/bookkara-logo.png",
-    apple: "/bookkara-logo.png",
+    icon: "/bookkara-logo.svg",
+    shortcut: "/bookkara-logo.svg",
+    apple: "/bookkara-logo.svg",
   },
 };
 

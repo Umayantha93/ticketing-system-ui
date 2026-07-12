@@ -1,4 +1,12 @@
-import { formatCurrency, formatTime, calculateOnlinePrice, SERVICE_CHARGE, parsePrice } from '@/lib/utils';
+import {
+  formatCurrency,
+  formatTime,
+  calculateOnlinePrice,
+  calculateVAT,
+  calculatePriceWithVAT,
+  SERVICE_CHARGE,
+  parsePrice,
+} from '@/lib/utils';
 import type { Trip, TripSeat } from '@/types';
 import Button from '@/components/ui/Button';
 import { CreditCard, Info } from 'lucide-react';
@@ -17,7 +25,9 @@ export default function BookingSummary({
   loading,
 }: BookingSummaryProps) {
   const basePrice = parsePrice(trip.schedule?.price);
-  const onlinePrice = calculateOnlinePrice(basePrice);
+  const subTotalPerSeat = calculateOnlinePrice(basePrice);
+  const vatPerSeat = calculateVAT(basePrice);
+  const onlinePrice = calculatePriceWithVAT(basePrice);
   const total = Math.round(onlinePrice * selectedSeats.length * 100) / 100;
 
   return (
@@ -54,6 +64,10 @@ export default function BookingSummary({
           <div className="flex justify-between text-sm">
             <span className="text-muted">Service fee</span>
             <span>{formatCurrency(SERVICE_CHARGE)}</span>
+          </div>
+          <div className="flex justify-between text-sm">
+            <span className="text-muted">VAT (18%)</span>
+            <span>{formatCurrency(vatPerSeat)}</span>
           </div>
           <div className="flex justify-between text-sm font-semibold border-t border-border pt-2">
             <span>Price per seat</span>
