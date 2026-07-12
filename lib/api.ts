@@ -82,6 +82,7 @@ export const bookingApi = {
 export const ownerApi = {
   createBus: (data: {
     bus_number_plate: string;
+    phone_number: string;
     model: string;
     total_seats: number;
     layout_type: '2x2' | '2x1';
@@ -89,6 +90,7 @@ export const ownerApi = {
 
   updateBus: (id: number, data: {
     bus_number_plate?: string;
+    phone_number?: string;
     model?: string;
     total_seats?: number;
     layout_type?: '2x2' | '2x1';
@@ -150,6 +152,7 @@ export const adminApi = {
   registerBus: (data: {
     user_id: number;
     bus_number_plate: string;
+    phone_number: string;
     model: string;
     total_seats: number;
     layout_type: '2x2' | '2x1';

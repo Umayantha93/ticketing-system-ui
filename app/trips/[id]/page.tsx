@@ -17,8 +17,9 @@ import {
   formatDate,
   formatTime,
   getDurationString,
-  calculateOnlinePrice,
+  calculatePriceWithVAT,
   getRemainingBookableSeats,
+  parsePrice,
 } from '@/lib/utils';
 import {
   ArrowLeft,
@@ -250,8 +251,8 @@ export default function TripDetailPage() {
   const resolvedBus = resolvedSchedule.bus!;
   const seats = trip.seats ?? [];
   const remaining = getRemainingBookableSeats(resolvedBus.total_seats, seats);
-  const basePrice = Number(resolvedSchedule.price);
-  const onlinePrice = calculateOnlinePrice(basePrice);
+  const basePrice = parsePrice(resolvedSchedule.price);
+  const onlinePrice = calculatePriceWithVAT(basePrice);
   const totalAmount = Math.round(onlinePrice * selectedSeats.length * 100) / 100;
 
   return (

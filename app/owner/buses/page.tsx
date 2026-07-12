@@ -40,6 +40,7 @@ export default function OwnerBusesPage() {
     const formData = new FormData(e.currentTarget);
     const data = {
       bus_number_plate: formData.get('bus_number_plate') as string,
+      phone_number: formData.get('phone_number') as string,
       model: formData.get('model') as string,
       total_seats: parseInt(formData.get('total_seats') as string),
       layout_type: formData.get('layout_type') as '2x2' | '2x1',
@@ -62,6 +63,7 @@ export default function OwnerBusesPage() {
     const formData = new FormData(e.currentTarget);
     const data = {
       bus_number_plate: formData.get('bus_number_plate') as string,
+      phone_number: formData.get('phone_number') as string,
       model: formData.get('model') as string,
       total_seats: parseInt(formData.get('total_seats') as string),
       layout_type: formData.get('layout_type') as '2x2' | '2x1',
@@ -153,6 +155,10 @@ export default function OwnerBusesPage() {
                     <span className="font-medium">{bus.layout_type}</span>
                   </div>
                   <div className="flex justify-between text-sm">
+                    <span className="text-muted">Transport Contact</span>
+                    <span className="font-medium">{bus.phone_number || 'Not set'}</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
                     <span className="text-muted">Status</span>
                     <Badge variant={bus.status === 'active' ? 'success' : 'default'}>
                       {bus.status}
@@ -215,6 +221,20 @@ export default function OwnerBusesPage() {
                   name="model"
                   defaultValue={editingBus.model}
                   className="w-full px-3 py-2 border border-border rounded-lg outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-1">
+                  Transport Contact Number
+                </label>
+                <input
+                  type="tel"
+                  name="phone_number"
+                  defaultValue={editingBus.phone_number || ''}
+                  className="w-full px-3 py-2 border border-border rounded-lg outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  placeholder="0771234567"
                   required
                 />
               </div>
@@ -314,6 +334,19 @@ export default function OwnerBusesPage() {
                   name="model"
                   className="w-full px-3 py-2 border border-border rounded-lg outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   placeholder="Yutong Luxury A/C"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-1">
+                  Transport Contact Number
+                </label>
+                <input
+                  type="tel"
+                  name="phone_number"
+                  className="w-full px-3 py-2 border border-border rounded-lg outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  placeholder="0771234567"
                   required
                 />
               </div>

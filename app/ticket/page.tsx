@@ -13,6 +13,7 @@ interface TicketData {
   passenger_email: string;
   passenger_phone: string;
   bus_number: string;
+  transport_contact_number: string;
   bus_model: string;
   layout_type: string;
   origin: string;
@@ -129,6 +130,11 @@ export default function TicketPage() {
     });
   };
 
+  const safeAmount = (value: unknown) => {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed.toFixed(2) : '0.00';
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 py-8 px-4 print:bg-white print:py-0">
       {/* Action Buttons - Hidden in print */}
@@ -158,7 +164,13 @@ export default function TicketPage() {
         <div className="bg-white rounded-lg shadow-lg overflow-hidden print:shadow-none">
           {/* Header */}
           <div className="bg-gradient-to-r from-blue-900 to-blue-600 text-white p-8 text-center">
-            <h1 className="text-3xl font-bold mb-2">🚌 Bookකරා</h1>
+            <img
+              src="/bookkara-logo.svg"
+              alt="BookKara"
+              width={220}
+              height={50}
+              className="h-12 w-auto mx-auto mb-3"
+            />
             <p className="text-sm opacity-90">Your Booking is Confirmed!</p>
           </div>
 
@@ -221,6 +233,10 @@ export default function TicketPage() {
                   <span className="font-bold text-gray-900">{ticket.bus_model}</span>
                 </div>
                 <div className="flex justify-between">
+                  <span className="text-gray-600 font-semibold">Transport Contact</span>
+                  <span className="font-bold text-gray-900">{ticket.transport_contact_number || 'Not available'}</span>
+                </div>
+                <div className="flex justify-between">
                   <span className="text-gray-600 font-semibold">Passenger Name</span>
                   <span className="font-bold text-gray-900">{ticket.passenger_name}</span>
                 </div>
@@ -254,12 +270,12 @@ export default function TicketPage() {
                 </div>
                 <div className="flex justify-between text-sm text-green-800">
                   <span>Price per Seat</span>
-                  <span className="font-semibold">LKR {Number(ticket.price_per_seat).toFixed(2)}</span>
+                  <span className="font-semibold">LKR {safeAmount(ticket.price_per_seat)}</span>
                 </div>
                 <div className="flex justify-between pt-3 border-t-2 border-green-600">
                   <span className="text-lg font-bold text-green-900">Total Amount</span>
                   <span className="text-xl font-bold text-green-900">
-                    LKR {Number(ticket.total_price).toFixed(2)}
+                    LKR {safeAmount(ticket.total_price)}
                   </span>
                 </div>
               </div>
@@ -282,7 +298,14 @@ export default function TicketPage() {
 
           {/* Footer */}
           <div className="bg-gray-50 border-t border-gray-200 p-6 text-center text-xs text-gray-600">
-            <p className="font-bold text-gray-900 mb-1">Bookකරා - Your Trusted Travel Partner</p>
+            <img
+              src="/bookkara-logo.svg"
+              alt="BookKara"
+              width={180}
+              height={42}
+              className="h-9 w-auto mx-auto mb-2"
+            />
+            <p className="font-bold text-gray-900 mb-1">Your Trusted Travel Partner</p>
             <p className="mb-1">For support, contact us at support@bookkara.lk</p>
             <p>Booking Date: {formatDate(ticket.booking_date)}</p>
           </div>

@@ -27,6 +27,7 @@ export default function AdminBusesPage() {
   const [busForm, setBusForm] = useState({
     user_id: '',
     bus_number_plate: '',
+    phone_number: '',
     model: '',
     total_seats: '12',
     layout_type: '2x2' as '2x2' | '2x1',
@@ -72,6 +73,7 @@ export default function AdminBusesPage() {
       await adminApi.registerBus({
         user_id: parseInt(busForm.user_id),
         bus_number_plate: busForm.bus_number_plate,
+        phone_number: busForm.phone_number,
         model: busForm.model,
         total_seats: parseInt(busForm.total_seats),
         layout_type: busForm.layout_type,
@@ -81,6 +83,7 @@ export default function AdminBusesPage() {
       setBusForm({
         user_id: '',
         bus_number_plate: '',
+        phone_number: '',
         model: '',
         total_seats: '12',
         layout_type: '2x2',
@@ -427,6 +430,19 @@ export default function AdminBusesPage() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-foreground mb-1">
+                    Transport Contact Number *
+                  </label>
+                  <input
+                    type="tel"
+                    required
+                    value={busForm.phone_number}
+                    onChange={(e) => setBusForm({ ...busForm, phone_number: e.target.value })}
+                    className="w-full px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                    placeholder="0771234567"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-1">
                     Total Seats *
                   </label>
                   <input
@@ -488,6 +504,7 @@ export default function AdminBusesPage() {
                   <th className="text-left py-3 px-4 text-sm font-semibold text-foreground">Bus No.</th>
                   <th className="text-left py-3 px-4 text-sm font-semibold text-foreground">Model</th>
                   <th className="text-left py-3 px-4 text-sm font-semibold text-foreground">Owner</th>
+                  <th className="text-left py-3 px-4 text-sm font-semibold text-foreground">Contact</th>
                   <th className="text-left py-3 px-4 text-sm font-semibold text-foreground">Seats</th>
                   <th className="text-left py-3 px-4 text-sm font-semibold text-foreground">Layout</th>
                   <th className="text-left py-3 px-4 text-sm font-semibold text-foreground">Approval</th>
@@ -507,6 +524,7 @@ export default function AdminBusesPage() {
                     <td className="py-3 px-4 text-sm">
                       {(bus as any).bus_owner?.service_name || (bus as any).bus_owner?.name || 'N/A'}
                     </td>
+                    <td className="py-3 px-4 text-sm">{bus.phone_number || 'N/A'}</td>
                     <td className="py-3 px-4 text-sm">{bus.total_seats}</td>
                     <td className="py-3 px-4 text-sm">
                       <span className="px-2 py-1 bg-slate-100 rounded text-xs">

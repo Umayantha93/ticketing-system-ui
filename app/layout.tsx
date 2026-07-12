@@ -17,9 +17,14 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "Bookකරා — Smart Bus Ticket Booking",
+  title: "BookKara — Smart Bus Ticket Booking",
   description:
-    "Discover buses, compare schedules, and book seats in minutes with Bookකරා.",
+    "Discover buses, compare schedules, and book seats in minutes with BookKara.",
+  icons: {
+    icon: "/bookkara-logo.svg",
+    shortcut: "/bookkara-logo.svg",
+    apple: "/bookkara-logo.svg",
+  },
 };
 
 export default function RootLayout({

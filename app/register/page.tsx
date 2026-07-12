@@ -79,7 +79,7 @@ export default function RegisterPage() {
         </div>
         <div className="relative z-10 text-center">
           <div className="flex justify-center mb-8">
-            <BrandLogo textClassName="text-white text-3xl" iconClassName="bg-white" />
+            <BrandLogo textClassName="text-white text-3xl" />
           </div>
           <h2 className="text-3xl font-bold text-white mb-4">
             Create your travel account
