@@ -31,6 +31,7 @@ export default function AdminBusesPage() {
     model: '',
     total_seats: '12',
     layout_type: '2x2' as '2x2' | '2x1',
+    last_row_seats: '4',
   });
 
   // Owner form state
@@ -77,6 +78,7 @@ export default function AdminBusesPage() {
         model: busForm.model,
         total_seats: parseInt(busForm.total_seats),
         layout_type: busForm.layout_type,
+        last_row_seats: parseInt(busForm.last_row_seats),
       });
 
       setMessage({ type: 'success', text: 'Bus registered successfully!' });
@@ -87,6 +89,7 @@ export default function AdminBusesPage() {
         model: '',
         total_seats: '12',
         layout_type: '2x2',
+        last_row_seats: '4',
       });
       setShowBusForm(false);
       loadData();
@@ -331,6 +334,7 @@ export default function AdminBusesPage() {
                     <th className="text-left py-3 px-4 text-sm font-semibold text-foreground">Model</th>
                     <th className="text-left py-3 px-4 text-sm font-semibold text-foreground">Owner</th>
                     <th className="text-left py-3 px-4 text-sm font-semibold text-foreground">Seats</th>
+                    <th className="text-left py-3 px-4 text-sm font-semibold text-foreground">Last Row</th>
                     <th className="text-left py-3 px-4 text-sm font-semibold text-foreground">Actions</th>
                   </tr>
                 </thead>
@@ -348,6 +352,7 @@ export default function AdminBusesPage() {
                         {(bus as any).bus_owner?.service_name || (bus as any).bus_owner?.name || 'N/A'}
                       </td>
                       <td className="py-3 px-4 text-sm">{bus.total_seats}</td>
+                      <td className="py-3 px-4 text-sm">{bus.last_row_seats ?? 4}</td>
                       <td className="py-3 px-4">
                         <div className="flex gap-2">
                           <button
@@ -468,6 +473,23 @@ export default function AdminBusesPage() {
                     <option value="2x1">2x1 (Luxury)</option>
                   </select>
                 </div>
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-1">
+                    Last Row Seats *
+                  </label>
+                  <select
+                    required
+                    value={busForm.last_row_seats}
+                    onChange={(e) => setBusForm({ ...busForm, last_row_seats: e.target.value })}
+                    className="w-full px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                  >
+                    {Array.from({ length: 8 }, (_, index) => index + 1).map((value) => (
+                      <option key={value} value={String(value)}>
+                        {value}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
               <div className="flex gap-2 justify-end">
                 <button
@@ -506,6 +528,7 @@ export default function AdminBusesPage() {
                   <th className="text-left py-3 px-4 text-sm font-semibold text-foreground">Owner</th>
                   <th className="text-left py-3 px-4 text-sm font-semibold text-foreground">Contact</th>
                   <th className="text-left py-3 px-4 text-sm font-semibold text-foreground">Seats</th>
+                  <th className="text-left py-3 px-4 text-sm font-semibold text-foreground">Last Row</th>
                   <th className="text-left py-3 px-4 text-sm font-semibold text-foreground">Layout</th>
                   <th className="text-left py-3 px-4 text-sm font-semibold text-foreground">Approval</th>
                   <th className="text-left py-3 px-4 text-sm font-semibold text-foreground">Status</th>
@@ -526,6 +549,7 @@ export default function AdminBusesPage() {
                     </td>
                     <td className="py-3 px-4 text-sm">{bus.phone_number || 'N/A'}</td>
                     <td className="py-3 px-4 text-sm">{bus.total_seats}</td>
+                    <td className="py-3 px-4 text-sm">{bus.last_row_seats ?? 4}</td>
                     <td className="py-3 px-4 text-sm">
                       <span className="px-2 py-1 bg-slate-100 rounded text-xs">
                         {bus.layout_type}

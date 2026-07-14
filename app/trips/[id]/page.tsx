@@ -366,7 +366,7 @@ export default function TripDetailPage() {
                       Select Your Seat(s)
                     </h2>
                     <span className="text-xs text-muted">
-                      Layout: {resolvedBus.layout_type} · {resolvedBus.total_seats} total seats
+                      Layout: {resolvedBus.layout_type} · {resolvedBus.total_seats} total seats · {resolvedBus.last_row_seats ?? 'N/A'} in last row
                     </span>
                   </div>
 
@@ -374,6 +374,7 @@ export default function TripDetailPage() {
                     seats={seats}
                     totalSeats={resolvedBus.total_seats}
                     layoutType={resolvedBus.layout_type}
+                    lastRowSeats={resolvedBus.last_row_seats}
                     selectedIds={selectedSeats.map((s) => s.id)}
                     onToggle={toggleSeat}
                   />
