@@ -44,6 +44,7 @@ export default function OwnerBusesPage() {
       model: formData.get('model') as string,
       total_seats: parseInt(formData.get('total_seats') as string),
       layout_type: formData.get('layout_type') as '2x2' | '2x1',
+      last_row_seats: parseInt(formData.get('last_row_seats') as string),
     };
 
     try {
@@ -67,6 +68,7 @@ export default function OwnerBusesPage() {
       model: formData.get('model') as string,
       total_seats: parseInt(formData.get('total_seats') as string),
       layout_type: formData.get('layout_type') as '2x2' | '2x1',
+      last_row_seats: parseInt(formData.get('last_row_seats') as string),
       status: formData.get('status') as 'active' | 'inactive',
     };
 
@@ -153,6 +155,10 @@ export default function OwnerBusesPage() {
                   <div className="flex justify-between text-sm">
                     <span className="text-muted">Layout</span>
                     <span className="font-medium">{bus.layout_type}</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-muted">Last Row Seats</span>
+                    <span className="font-medium">{bus.last_row_seats ?? 4}</span>
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-muted">Transport Contact</span>
@@ -270,6 +276,24 @@ export default function OwnerBusesPage() {
 
               <div>
                 <label className="block text-sm font-medium text-foreground mb-1">
+                  Last Row Seats
+                </label>
+                <select
+                  name="last_row_seats"
+                  defaultValue={String(editingBus.last_row_seats ?? 4)}
+                  className="w-full px-3 py-2 border border-border rounded-lg outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  required
+                >
+                  {Array.from({ length: 8 }, (_, index) => index + 1).map((value) => (
+                    <option key={value} value={value}>
+                      {value}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-1">
                   Status
                 </label>
                 <select
@@ -377,6 +401,24 @@ export default function OwnerBusesPage() {
                 >
                   <option value="2x2">2x2 (Standard)</option>
                   <option value="2x1">2x1 (Luxury)</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-1">
+                  Last Row Seats
+                </label>
+                <select
+                  name="last_row_seats"
+                  defaultValue="4"
+                  className="w-full px-3 py-2 border border-border rounded-lg outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  required
+                >
+                  {Array.from({ length: 8 }, (_, index) => index + 1).map((value) => (
+                    <option key={value} value={value}>
+                      {value}
+                    </option>
+                  ))}
                 </select>
               </div>
 

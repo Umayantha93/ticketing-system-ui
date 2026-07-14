@@ -9,6 +9,7 @@ interface SeatMapProps {
   seats: TripSeat[];
   totalSeats: number;
   layoutType: '2x2' | '2x1';
+  lastRowSeats?: number;
   selectedIds: number[];
   onToggle: (seat: TripSeat) => void;
 }
@@ -60,6 +61,7 @@ export default function SeatMap({
   seats,
   totalSeats,
   layoutType,
+  lastRowSeats,
   selectedIds,
   onToggle,
 }: SeatMapProps) {
@@ -68,6 +70,7 @@ export default function SeatMap({
     () => Object.keys(grouped).sort(),
     [grouped]
   );
+  const lastRowKey = rowKeys[rowKeys.length - 1];
 
   const maxBookable = calculateMaxBookableSeats(totalSeats);
   const alreadyBooked = getBookedSeatsCount(seats);
@@ -95,8 +98,30 @@ export default function SeatMap({
           <div className="flex flex-col gap-2.5">
             {rowKeys.map((row) => {
               const rowSeats = grouped[row];
+              const isRearBenchRow = row === lastRowKey && rowSeats.length === (lastRowSeats ?? rowSeats.length);
               const left = rowSeats.filter((s) => getSeatCol(s.seat_number) <= leftCols);
               const right = rowSeats.filter((s) => getSeatCol(s.seat_number) > leftCols);
+
+              if (isRearBenchRow) {
+                return (
+                  <div key={row} className="flex items-center justify-center">
+                    <div className="flex gap-1.5 rounded-2xl bg-slate-50 px-3 py-2">
+                      {rowSeats.map((seat) => (
+                        <SeatButton
+                          key={seat.id}
+                          seat={seat}
+                          isSelected={selectedIds.includes(seat.id)}
+                          isDisabled={
+                            !selectedIds.includes(seat.id) &&
+                            selectedIds.length >= remaining
+                          }
+                          onClick={() => onToggle(seat)}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                );
+              }
 
               return (
                 <div key={row} className="flex items-center gap-2 justify-center">

@@ -86,6 +86,7 @@ export const ownerApi = {
     model: string;
     total_seats: number;
     layout_type: '2x2' | '2x1';
+    last_row_seats: number;
   }) => api.post<{ bus: Bus }>('/buses', data),
 
   updateBus: (id: number, data: {
@@ -94,6 +95,7 @@ export const ownerApi = {
     model?: string;
     total_seats?: number;
     layout_type?: '2x2' | '2x1';
+    last_row_seats?: number;
     status?: 'active' | 'inactive';
   }) => api.put<{ bus: Bus }>(`/buses/${id}`, data),
 
@@ -156,6 +158,7 @@ export const adminApi = {
     model: string;
     total_seats: number;
     layout_type: '2x2' | '2x1';
+    last_row_seats: number;
   }) => api.post('/admin/register-bus', data),
 
   approveBus: (id: number) =>
