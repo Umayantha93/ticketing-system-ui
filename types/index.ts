@@ -32,8 +32,19 @@ export interface Schedule {
   estimated_arrival_time: string;
   origin: string;
   destination: string;
+  origin_destination_id?: number | null;
+  destination_destination_id?: number | null;
   price: number;
   bus?: Bus;
+}
+
+export interface DestinationLocation {
+  id: number;
+  district_code: string;
+  name_en: string;
+  name_si: string;
+  name_ta: string;
+  aliases?: string[];
 }
 
 export type SeatStatus = 'available' | 'reserved' | 'booked';

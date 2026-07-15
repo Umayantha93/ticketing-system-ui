@@ -1,5 +1,5 @@
 import axios from 'axios';
-import type { Trip, Booking, Bus, Schedule, OwnerStats, AdminStats } from '@/types';
+import type { Trip, Booking, Bus, Schedule, OwnerStats, AdminStats, DestinationLocation } from '@/types';
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api';
 
@@ -60,6 +60,9 @@ export const authApi = {
 // ─── Trips ───────────────────────────────────────────────────────────────────
 
 export const tripApi = {
+  getLocations: () =>
+    api.get<{ locations: DestinationLocation[] }>('/trips/locations'),
+
   search: (origin: string, destination: string, date: string) =>
     api.get<Trip[]>('/trips', { params: { origin, destination, date } }),
 
@@ -101,8 +104,8 @@ export const ownerApi = {
 
   createSchedule: (data: {
     bus_id: number;
-    origin: string;
-    destination: string;
+    origin_destination_id: number;
+    destination_destination_id: number;
     day_of_week: 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday' | 'Sunday';
     departure_time: string;
     estimated_arrival_time: string;

@@ -8,94 +8,31 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { MapPin, Calendar, Search, ArrowRightLeft, X } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import { format } from 'date-fns';
+import { tripApi } from '@/lib/api';
+import type { DestinationLocation } from '@/types';
 
-type LocationOption = {
-  value: string;
-  cityEn: string;
-  citySi: string;
-  cityTa: string;
-  districtEn: string;
-  districtSi: string;
-  districtTa: string;
-  provinceEn: string;
-};
-
-const LOCATION_OPTIONS: LocationOption[] = [
+const FALLBACK_LOCATIONS: DestinationLocation[] = [
   {
-    value: 'Kandy',
-    cityEn: 'Kandy',
-    citySi: 'මහනුවර',
-    cityTa: 'கண்டி',
-    districtEn: 'Kandy',
-    districtSi: 'මහනුවර',
-    districtTa: 'கண்டி',
-    provinceEn: 'Central Province',
+    id: 1,
+    district_code: 'KAN',
+    name_en: 'Kandy',
+    name_si: 'මහනුවර',
+    name_ta: 'கண்டி',
+    aliases: [],
   },
   {
-    value: 'Pettah Bus Stand',
-    cityEn: 'Pettah Bus Stand',
-    citySi: 'පිටකොටුව බස් නැවතුම',
-    cityTa: 'பெட்டா பேருந்து நிலையம்',
-    districtEn: 'Colombo',
-    districtSi: 'කොළඹ',
-    districtTa: 'கொழும்பு',
-    provinceEn: 'Western Province',
-  },
-  {
-    value: 'Kurunagala',
-    cityEn: 'Kurunagala',
-    citySi: 'කුරුණාගල',
-    cityTa: 'குருணாகல',
-    districtEn: 'Kurunagala',
-    districtSi: 'කුරුණාගල',
-    districtTa: 'குருணாகல',
-    provinceEn: 'North Western Province',
-  },
-  {
-    value: 'Matale',
-    cityEn: 'Matale',
-    citySi: 'මාතලේ',
-    cityTa: 'மாத்தளை',
-    districtEn: 'Matale',
-    districtSi: 'මාතලේ',
-    districtTa: 'மாத்தளை',
-    provinceEn: 'Central Province',
-  },
-  {
-    value: 'Nuwaraeliya',
-    cityEn: 'Nuwaraeliya',
-    citySi: 'නුවරඑළිය',
-    cityTa: 'நுவரெலியா',
-    districtEn: 'Nuwaraeliya',
-    districtSi: 'නුවරඑළිය',
-    districtTa: 'நுவரெலியா',
-    provinceEn: 'Central Province',
+    id: 2,
+    district_code: 'COL',
+    name_en: 'Colombo',
+    name_si: 'කොළඹ',
+    name_ta: 'கொழும்பு',
+    aliases: ['Pettah Bus Stand'],
   },
 ];
 
-const normalizeLocationValue = (value: string) =>
-  ({
-    Colombo: 'Pettah Bus Stand',
-    Kurunegala: 'Kurunagala',
-    'Nuwara Eliya': 'Nuwaraeliya',
-  }[value] ?? value);
-
-const normalizeSearchQuery = (value: string) =>
-  value.replace(/\s*\([^)]*\)\s*/g, ' ').trim().toLowerCase();
-
-const findLocationByValue = (value: string) =>
-  LOCATION_OPTIONS.find((option) => option.value === normalizeLocationValue(value));
-
-const getLocationDisplayText = (option: LocationOption) =>
-  `${option.cityEn} (${option.districtEn})`;
-
 const schema = z.object({
-  origin: z.string().refine((value) => LOCATION_OPTIONS.some((option) => option.value === normalizeLocationValue(value)), {
-    message: 'Select origin from the list',
-  }),
-  destination: z.string().refine((value) => LOCATION_OPTIONS.some((option) => option.value === normalizeLocationValue(value)), {
-    message: 'Select destination from the list',
-  }),
+  origin: z.string().min(1, 'Select origin from the list'),
+  destination: z.string().min(1, 'Select destination from the list'),
   date: z.string().min(1, 'Select a date'),
 }).refine((d) => d.origin !== d.destination, {
   message: 'Origin and destination must be different',
@@ -109,21 +46,22 @@ interface SearchFormProps {
   defaultValues?: Partial<FormValues>;
 }
 
+const normalizeSearchQuery = (value: string) =>
+  value.replace(/\s*\([^)]*\)\s*/g, ' ').trim().toLowerCase();
+
+const getLocationDisplayText = (location: DestinationLocation) =>
+  `${location.name_en} (${location.name_si} / ${location.name_ta})`;
+
 export default function SearchForm({ large, defaultValues }: SearchFormProps) {
   const router = useRouter();
   const today = format(new Date(), 'yyyy-MM-dd');
-  const normalizedDefaultOrigin = normalizeLocationValue(defaultValues?.origin ?? 'Kandy');
-  const normalizedDefaultDestination = normalizeLocationValue(defaultValues?.destination ?? 'Pettah Bus Stand');
+  const defaultOrigin = defaultValues?.origin ?? 'Kandy';
+  const defaultDestination = defaultValues?.destination ?? 'Colombo';
   const defaultDate = defaultValues?.date ?? today;
 
-  const defaultOriginOption = findLocationByValue(normalizedDefaultOrigin);
-  const defaultDestinationOption = findLocationByValue(normalizedDefaultDestination);
-  const [originQuery, setOriginQuery] = useState(
-    defaultOriginOption ? getLocationDisplayText(defaultOriginOption) : normalizedDefaultOrigin
-  );
-  const [destinationQuery, setDestinationQuery] = useState(
-    defaultDestinationOption ? getLocationDisplayText(defaultDestinationOption) : normalizedDefaultDestination
-  );
+  const [locations, setLocations] = useState<DestinationLocation[]>(FALLBACK_LOCATIONS);
+  const [originQuery, setOriginQuery] = useState(defaultOrigin);
+  const [destinationQuery, setDestinationQuery] = useState(defaultDestination);
   const [activeField, setActiveField] = useState<'origin' | 'destination' | null>(null);
   const rootRef = useRef<HTMLFormElement | null>(null);
   const isLarge = Boolean(large);
@@ -132,19 +70,32 @@ export default function SearchForm({ large, defaultValues }: SearchFormProps) {
     register,
     handleSubmit,
     setValue,
+    setError,
+    clearErrors,
     control,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
-      origin: normalizedDefaultOrigin,
-      destination: normalizedDefaultDestination,
+      origin: defaultOrigin,
+      destination: defaultDestination,
       date: defaultDate,
     },
   });
 
   const origin = useWatch({ control, name: 'origin' });
   const destination = useWatch({ control, name: 'destination' });
+
+  useEffect(() => {
+    tripApi
+      .getLocations()
+      .then((response) => {
+        setLocations(response.data.locations.length ? response.data.locations : FALLBACK_LOCATIONS);
+      })
+      .catch(() => {
+        setLocations(FALLBACK_LOCATIONS);
+      });
+  }, []);
 
   useEffect(() => {
     const onDocumentClick = (event: MouseEvent) => {
@@ -159,81 +110,83 @@ export default function SearchForm({ large, defaultValues }: SearchFormProps) {
     };
   }, []);
 
-  const originResults = useMemo(() => {
-    const query = normalizeSearchQuery(originQuery);
-    if (!query) {
-      return LOCATION_OPTIONS;
+  const findLocationByName = (name: string) =>
+    locations.find((location) => location.name_en === name);
+
+  const filterLocations = (query: string) => {
+    const normalized = normalizeSearchQuery(query);
+    if (!normalized) {
+      return locations;
     }
 
-    return LOCATION_OPTIONS.filter((option) => {
-      const searchTargets = [
-        option.cityEn,
-        option.citySi,
-        option.cityTa,
-        option.districtEn,
-        option.districtSi,
-        option.districtTa,
-        option.provinceEn,
+    return locations.filter((location) => {
+      const targets = [
+        location.name_en,
+        location.name_si,
+        location.name_ta,
+        location.district_code,
+        ...(location.aliases ?? []),
       ];
 
-      return searchTargets.some((target) => target.toLowerCase().includes(query));
+      return targets.some((target) => target.toLowerCase().includes(normalized));
     });
-  }, [originQuery]);
+  };
 
-  const destinationResults = useMemo(() => {
-    const query = normalizeSearchQuery(destinationQuery);
-    if (!query) {
-      return LOCATION_OPTIONS;
-    }
-
-    return LOCATION_OPTIONS.filter((option) => {
-      const searchTargets = [
-        option.cityEn,
-        option.citySi,
-        option.cityTa,
-        option.districtEn,
-        option.districtSi,
-        option.districtTa,
-        option.provinceEn,
-      ];
-
-      return searchTargets.some((target) => target.toLowerCase().includes(query));
-    });
-  }, [destinationQuery]);
+  const originResults = useMemo(() => filterLocations(originQuery), [originQuery, locations]);
+  const destinationResults = useMemo(() => filterLocations(destinationQuery), [destinationQuery, locations]);
 
   const swapRoutes = () => {
     const currentOrigin = origin;
     const currentDestination = destination;
 
-    const nextOrigin = findLocationByValue(normalizeLocationValue(currentDestination));
-    const nextDestination = findLocationByValue(normalizeLocationValue(currentOrigin));
+    const nextOrigin = findLocationByName(currentDestination);
+    const nextDestination = findLocationByName(currentOrigin);
 
-    setValue('origin', normalizeLocationValue(currentDestination), { shouldValidate: true, shouldDirty: true });
-    setValue('destination', normalizeLocationValue(currentOrigin), { shouldValidate: true, shouldDirty: true });
-    setOriginQuery(
-      nextOrigin ? getLocationDisplayText(nextOrigin) : normalizeLocationValue(currentDestination)
-    );
-    setDestinationQuery(
-      nextDestination ? getLocationDisplayText(nextDestination) : normalizeLocationValue(currentOrigin)
-    );
+    setValue('origin', currentDestination, { shouldValidate: true, shouldDirty: true });
+    setValue('destination', currentOrigin, { shouldValidate: true, shouldDirty: true });
+    setOriginQuery(nextOrigin ? getLocationDisplayText(nextOrigin) : currentDestination);
+    setDestinationQuery(nextDestination ? getLocationDisplayText(nextDestination) : currentOrigin);
   };
 
-  const selectLocation = (field: 'origin' | 'destination', option: LocationOption) => {
-    setValue(field, option.value, { shouldValidate: true, shouldDirty: true });
+  const selectLocation = (field: 'origin' | 'destination', location: DestinationLocation) => {
+    setValue(field, location.name_en, { shouldValidate: true, shouldDirty: true });
+    clearErrors(field);
 
     if (field === 'origin') {
-      setOriginQuery(getLocationDisplayText(option));
+      setOriginQuery(getLocationDisplayText(location));
     } else {
-      setDestinationQuery(getLocationDisplayText(option));
+      setDestinationQuery(getLocationDisplayText(location));
     }
 
     setActiveField(null);
   };
 
   const onSubmit = (data: FormValues) => {
-    router.push(
-      `/trips?origin=${data.origin}&destination=${data.destination}&date=${data.date}`
-    );
+    const originLocation = findLocationByName(data.origin);
+    const destinationLocation = findLocationByName(data.destination);
+
+    if (!originLocation) {
+      setError('origin', { message: 'Select origin from the list' });
+      return;
+    }
+
+    if (!destinationLocation) {
+      setError('destination', { message: 'Select destination from the list' });
+      return;
+    }
+
+    if (originLocation.id === destinationLocation.id) {
+      setError('destination', { message: 'Origin and destination must be different' });
+      return;
+    }
+
+    const search = new URLSearchParams({
+      origin: originLocation.name_en,
+      destination: destinationLocation.name_en,
+      date: data.date,
+    });
+
+    router.push(`/trips?${search.toString()}`);
   };
 
   const inputCls = `w-full rounded-xl border border-border bg-white px-4 py-2.5 text-sm text-foreground outline-none
@@ -246,7 +199,6 @@ export default function SearchForm({ large, defaultValues }: SearchFormProps) {
       ref={rootRef}
     >
       <div className={`grid gap-4 ${large ? 'sm:grid-cols-12' : 'sm:grid-cols-3'}`}>
-        {/* Origin */}
         <div className={`flex flex-col gap-1.5 ${isLarge ? 'sm:col-span-3' : ''}`}>
           <label className="text-xs font-semibold text-muted uppercase tracking-wider flex items-center gap-1.5">
             <MapPin className="h-3.5 w-3.5 text-primary" /> From
@@ -259,7 +211,7 @@ export default function SearchForm({ large, defaultValues }: SearchFormProps) {
                 setActiveField('origin');
               }}
               onFocus={() => setActiveField('origin')}
-              placeholder="Type city or direction"
+              placeholder="Type city in English/Sinhala/Tamil"
               className={`${inputCls} pr-11`}
             />
             {originQuery ? (
@@ -280,24 +232,17 @@ export default function SearchForm({ large, defaultValues }: SearchFormProps) {
             {activeField === 'origin' ? (
               <div className="absolute top-[calc(100%+8px)] left-0 right-0 z-[80] overflow-hidden rounded-xl border border-white/20 bg-[#090d16] shadow-2xl">
                 <div className="max-h-72 overflow-y-auto">
-                  {originResults.map((option) => (
+                  {originResults.map((location) => (
                     <button
-                      key={`origin-${option.value}`}
+                      key={`origin-${location.id}`}
                       type="button"
                       className={`w-full border-b border-white/10 px-3.5 py-2.5 text-left transition-colors hover:bg-slate-700/70 ${
-                        origin === option.value ? 'bg-slate-600/70' : ''
+                        origin === location.name_en ? 'bg-slate-600/70' : ''
                       }`}
-                      onClick={() => selectLocation('origin', option)}
+                      onClick={() => selectLocation('origin', location)}
                     >
-                      <div className="text-lg font-semibold leading-tight text-white">
-                        {option.cityEn} <span className="text-sm font-medium text-white/70">({option.districtEn})</span>
-                      </div>
-                      <div className="text-sm text-slate-300">
-                        {option.provinceEn}, Sri Lanka
-                      </div>
-                      <div className="text-sm text-slate-400">
-                        {option.citySi}, {option.cityTa}
-                      </div>
+                      <div className="text-lg font-semibold leading-tight text-white">{location.name_en}</div>
+                      <div className="text-sm text-slate-300">{location.name_si} / {location.name_ta}</div>
                     </button>
                   ))}
                   {originResults.length === 0 ? (
@@ -307,12 +252,9 @@ export default function SearchForm({ large, defaultValues }: SearchFormProps) {
               </div>
             ) : null}
           </div>
-          {errors.origin && (
-            <p className="text-xs text-red-500">{errors.origin.message}</p>
-          )}
+          {errors.origin && <p className="text-xs text-red-500">{errors.origin.message}</p>}
         </div>
 
-        {/* Swap button + Destination */}
         <div className={`flex flex-col gap-1.5 ${isLarge ? 'sm:col-span-4' : ''}`}>
           <label className="text-xs font-semibold text-muted uppercase tracking-wider flex items-center gap-1.5">
             <MapPin className="h-3.5 w-3.5 text-secondary" /> To
@@ -334,7 +276,7 @@ export default function SearchForm({ large, defaultValues }: SearchFormProps) {
                   setActiveField('destination');
                 }}
                 onFocus={() => setActiveField('destination')}
-                placeholder="Type destination"
+                placeholder="Type city in English/Sinhala/Tamil"
                 className={`${inputCls} pr-11`}
               />
               {destinationQuery ? (
@@ -355,24 +297,17 @@ export default function SearchForm({ large, defaultValues }: SearchFormProps) {
               {activeField === 'destination' ? (
                 <div className="absolute top-[calc(100%+8px)] left-0 right-0 z-[80] overflow-hidden rounded-xl border border-white/20 bg-[#090d16] shadow-2xl">
                   <div className="max-h-72 overflow-y-auto">
-                    {destinationResults.map((option) => (
+                    {destinationResults.map((location) => (
                       <button
-                        key={`destination-${option.value}`}
+                        key={`destination-${location.id}`}
                         type="button"
                         className={`w-full border-b border-white/10 px-3.5 py-2.5 text-left transition-colors hover:bg-slate-700/70 ${
-                          destination === option.value ? 'bg-slate-600/70' : ''
+                          destination === location.name_en ? 'bg-slate-600/70' : ''
                         }`}
-                        onClick={() => selectLocation('destination', option)}
+                        onClick={() => selectLocation('destination', location)}
                       >
-                        <div className="text-lg font-semibold leading-tight text-white">
-                          {option.cityEn} <span className="text-sm font-medium text-white/70">({option.districtEn})</span>
-                        </div>
-                        <div className="text-sm text-slate-300">
-                          {option.provinceEn}, Sri Lanka
-                        </div>
-                        <div className="text-sm text-slate-400">
-                          {option.citySi}, {option.cityTa}
-                        </div>
+                        <div className="text-lg font-semibold leading-tight text-white">{location.name_en}</div>
+                        <div className="text-sm text-slate-300">{location.name_si} / {location.name_ta}</div>
                       </button>
                     ))}
                     {destinationResults.length === 0 ? (
@@ -383,30 +318,19 @@ export default function SearchForm({ large, defaultValues }: SearchFormProps) {
               ) : null}
             </div>
           </div>
-          {errors.destination && (
-            <p className="text-xs text-red-500">{errors.destination.message}</p>
-          )}
+          {errors.destination && <p className="text-xs text-red-500">{errors.destination.message}</p>}
         </div>
 
-        {/* Date */}
         <div className={`flex flex-col gap-1.5 ${isLarge ? 'sm:col-span-3' : ''}`}>
           <label className="text-xs font-semibold text-muted uppercase tracking-wider flex items-center gap-1.5">
             <Calendar className="h-3.5 w-3.5 text-primary" /> Date
           </label>
-          <input
-            type="date"
-            min={today}
-            {...register('date')}
-            className={inputCls}
-          />
-          {errors.date && (
-            <p className="text-xs text-red-500">{errors.date.message}</p>
-          )}
+          <input type="date" min={today} {...register('date')} className={inputCls} />
+          {errors.date && <p className="text-xs text-red-500">{errors.date.message}</p>}
         </div>
 
-        {/* Search button */}
-        <div className={`flex flex-col justify-end ${isLarge ? 'sm:col-span-2' : 'sm:col-span-3'}`}>
-          <Button type="submit" size={isLarge ? 'md' : 'md'} className={isLarge ? 'w-full px-4' : 'w-full'}>
+        <div className={`flex items-end ${isLarge ? 'sm:col-span-2' : 'sm:col-span-3'}`}>
+          <Button type="submit" size="md" className={isLarge ? 'w-full h-[50px] px-4' : 'w-full h-[44px]'}>
             <Search className="h-4 w-4" />
             Search Trips
           </Button>
