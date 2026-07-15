@@ -4,7 +4,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useRouter } from 'next/navigation';
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { MapPin, Calendar, Search, ArrowRightLeft, X } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import { format } from 'date-fns';
@@ -63,7 +63,11 @@ export default function SearchForm({ large, defaultValues }: SearchFormProps) {
   const [originQuery, setOriginQuery] = useState(defaultOrigin);
   const [destinationQuery, setDestinationQuery] = useState(defaultDestination);
   const [activeField, setActiveField] = useState<'origin' | 'destination' | null>(null);
+  const [originActiveIndex, setOriginActiveIndex] = useState(-1);
+  const [destinationActiveIndex, setDestinationActiveIndex] = useState(-1);
   const rootRef = useRef<HTMLFormElement | null>(null);
+  const originListRef = useRef<HTMLDivElement | null>(null);
+  const destinationListRef = useRef<HTMLDivElement | null>(null);
   const isLarge = Boolean(large);
 
   const {
@@ -101,6 +105,8 @@ export default function SearchForm({ large, defaultValues }: SearchFormProps) {
     const onDocumentClick = (event: MouseEvent) => {
       if (!rootRef.current?.contains(event.target as Node)) {
         setActiveField(null);
+        setOriginActiveIndex(-1);
+        setDestinationActiveIndex(-1);
       }
     };
 
@@ -113,7 +119,7 @@ export default function SearchForm({ large, defaultValues }: SearchFormProps) {
   const findLocationByName = (name: string) =>
     locations.find((location) => location.name_en === name);
 
-  const filterLocations = (query: string) => {
+  const filterLocations = useCallback((query: string) => {
     const normalized = normalizeSearchQuery(query);
     if (!normalized) {
       return locations;
@@ -130,10 +136,28 @@ export default function SearchForm({ large, defaultValues }: SearchFormProps) {
 
       return targets.some((target) => target.toLowerCase().includes(normalized));
     });
-  };
+  }, [locations]);
 
-  const originResults = useMemo(() => filterLocations(originQuery), [originQuery, locations]);
-  const destinationResults = useMemo(() => filterLocations(destinationQuery), [destinationQuery, locations]);
+  const originResults = useMemo(() => filterLocations(originQuery), [originQuery, filterLocations]);
+  const destinationResults = useMemo(() => filterLocations(destinationQuery), [destinationQuery, filterLocations]);
+
+  useEffect(() => {
+    if (activeField !== 'origin' || originActiveIndex < 0) {
+      return;
+    }
+
+    const item = originListRef.current?.querySelector<HTMLElement>(`[data-index="${originActiveIndex}"]`);
+    item?.scrollIntoView({ block: 'nearest' });
+  }, [activeField, originActiveIndex]);
+
+  useEffect(() => {
+    if (activeField !== 'destination' || destinationActiveIndex < 0) {
+      return;
+    }
+
+    const item = destinationListRef.current?.querySelector<HTMLElement>(`[data-index="${destinationActiveIndex}"]`);
+    item?.scrollIntoView({ block: 'nearest' });
+  }, [activeField, destinationActiveIndex]);
 
   const swapRoutes = () => {
     const currentOrigin = origin;
@@ -146,6 +170,8 @@ export default function SearchForm({ large, defaultValues }: SearchFormProps) {
     setValue('destination', currentOrigin, { shouldValidate: true, shouldDirty: true });
     setOriginQuery(nextOrigin ? getLocationDisplayText(nextOrigin) : currentDestination);
     setDestinationQuery(nextDestination ? getLocationDisplayText(nextDestination) : currentOrigin);
+    setOriginActiveIndex(-1);
+    setDestinationActiveIndex(-1);
   };
 
   const selectLocation = (field: 'origin' | 'destination', location: DestinationLocation) => {
@@ -159,6 +185,59 @@ export default function SearchForm({ large, defaultValues }: SearchFormProps) {
     }
 
     setActiveField(null);
+    setOriginActiveIndex(-1);
+    setDestinationActiveIndex(-1);
+  };
+
+  const handleListNavigation = (
+    event: React.KeyboardEvent<HTMLInputElement>,
+    field: 'origin' | 'destination'
+  ) => {
+    const isOrigin = field === 'origin';
+    const results = isOrigin ? originResults : destinationResults;
+    const activeIndex = isOrigin ? originActiveIndex : destinationActiveIndex;
+    const setActiveIndex = isOrigin ? setOriginActiveIndex : setDestinationActiveIndex;
+
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      if (activeField !== field) {
+        setActiveField(field);
+        setActiveIndex(results.length > 0 ? 0 : -1);
+        return;
+      }
+
+      if (results.length > 0) {
+        setActiveIndex((activeIndex + 1 + results.length) % results.length);
+      }
+      return;
+    }
+
+    if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (activeField !== field) {
+        setActiveField(field);
+        setActiveIndex(results.length > 0 ? results.length - 1 : -1);
+        return;
+      }
+
+      if (results.length > 0) {
+        setActiveIndex((activeIndex - 1 + results.length) % results.length);
+      }
+      return;
+    }
+
+    if (event.key === 'Enter' && activeField === field) {
+      if (activeIndex >= 0 && activeIndex < results.length) {
+        event.preventDefault();
+        selectLocation(field, results[activeIndex]);
+      }
+      return;
+    }
+
+    if (event.key === 'Escape' && activeField === field) {
+      event.preventDefault();
+      setActiveField(null);
+    }
   };
 
   const onSubmit = (data: FormValues) => {
@@ -209,8 +288,13 @@ export default function SearchForm({ large, defaultValues }: SearchFormProps) {
               onChange={(event) => {
                 setOriginQuery(event.target.value);
                 setActiveField('origin');
+                setOriginActiveIndex(0);
               }}
-              onFocus={() => setActiveField('origin')}
+              onFocus={() => {
+                setActiveField('origin');
+                setOriginActiveIndex(originResults.length > 0 ? 0 : -1);
+              }}
+              onKeyDown={(event) => handleListNavigation(event, 'origin')}
               placeholder="Type city in English/Sinhala/Tamil"
               className={`${inputCls} pr-11`}
             />
@@ -221,6 +305,7 @@ export default function SearchForm({ large, defaultValues }: SearchFormProps) {
                   setOriginQuery('');
                   setValue('origin', '', { shouldValidate: true, shouldDirty: true });
                   setActiveField('origin');
+                  setOriginActiveIndex(0);
                 }}
                 className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted transition-colors hover:bg-slate-100 hover:text-foreground"
                 aria-label="Clear origin"
@@ -231,14 +316,15 @@ export default function SearchForm({ large, defaultValues }: SearchFormProps) {
             ) : null}
             {activeField === 'origin' ? (
               <div className="absolute top-[calc(100%+8px)] left-0 right-0 z-[80] overflow-hidden rounded-xl border border-white/20 bg-[#090d16] shadow-2xl">
-                <div className="max-h-72 overflow-y-auto">
-                  {originResults.map((location) => (
+                <div className="max-h-72 overflow-y-auto" ref={originListRef}>
+                  {originResults.map((location, index) => (
                     <button
                       key={`origin-${location.id}`}
                       type="button"
                       className={`w-full border-b border-white/10 px-3.5 py-2.5 text-left transition-colors hover:bg-slate-700/70 ${
-                        origin === location.name_en ? 'bg-slate-600/70' : ''
+                        originActiveIndex === index || origin === location.name_en ? 'bg-slate-600/70' : ''
                       }`}
+                      data-index={index}
                       onClick={() => selectLocation('origin', location)}
                     >
                       <div className="text-lg font-semibold leading-tight text-white">{location.name_en}</div>
@@ -274,8 +360,13 @@ export default function SearchForm({ large, defaultValues }: SearchFormProps) {
                 onChange={(event) => {
                   setDestinationQuery(event.target.value);
                   setActiveField('destination');
+                  setDestinationActiveIndex(0);
                 }}
-                onFocus={() => setActiveField('destination')}
+                onFocus={() => {
+                  setActiveField('destination');
+                  setDestinationActiveIndex(destinationResults.length > 0 ? 0 : -1);
+                }}
+                onKeyDown={(event) => handleListNavigation(event, 'destination')}
                 placeholder="Type city in English/Sinhala/Tamil"
                 className={`${inputCls} pr-11`}
               />
@@ -286,6 +377,7 @@ export default function SearchForm({ large, defaultValues }: SearchFormProps) {
                     setDestinationQuery('');
                     setValue('destination', '', { shouldValidate: true, shouldDirty: true });
                     setActiveField('destination');
+                    setDestinationActiveIndex(0);
                   }}
                   className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted transition-colors hover:bg-slate-100 hover:text-foreground"
                   aria-label="Clear destination"
@@ -296,14 +388,15 @@ export default function SearchForm({ large, defaultValues }: SearchFormProps) {
               ) : null}
               {activeField === 'destination' ? (
                 <div className="absolute top-[calc(100%+8px)] left-0 right-0 z-[80] overflow-hidden rounded-xl border border-white/20 bg-[#090d16] shadow-2xl">
-                  <div className="max-h-72 overflow-y-auto">
-                    {destinationResults.map((location) => (
+                  <div className="max-h-72 overflow-y-auto" ref={destinationListRef}>
+                    {destinationResults.map((location, index) => (
                       <button
                         key={`destination-${location.id}`}
                         type="button"
                         className={`w-full border-b border-white/10 px-3.5 py-2.5 text-left transition-colors hover:bg-slate-700/70 ${
-                          destination === location.name_en ? 'bg-slate-600/70' : ''
+                          destinationActiveIndex === index || destination === location.name_en ? 'bg-slate-600/70' : ''
                         }`}
+                        data-index={index}
                         onClick={() => selectLocation('destination', location)}
                       >
                         <div className="text-lg font-semibold leading-tight text-white">{location.name_en}</div>
@@ -329,7 +422,10 @@ export default function SearchForm({ large, defaultValues }: SearchFormProps) {
           {errors.date && <p className="text-xs text-red-500">{errors.date.message}</p>}
         </div>
 
-        <div className={`flex items-end ${isLarge ? 'sm:col-span-2' : 'sm:col-span-3'}`}>
+        <div className={`flex flex-col gap-1.5 ${isLarge ? 'sm:col-span-2' : 'sm:col-span-3'}`}>
+          <label className="text-xs font-semibold uppercase tracking-wider opacity-0 select-none">
+            Search
+          </label>
           <Button type="submit" size="md" className={isLarge ? 'w-full h-[50px] px-4' : 'w-full h-[44px]'}>
             <Search className="h-4 w-4" />
             Search Trips
