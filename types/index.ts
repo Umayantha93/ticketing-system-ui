@@ -17,7 +17,7 @@ export interface Bus {
   phone_number: string | null;
   model: string;
   total_seats: number;
-  layout_type: '2x2' | '2x1';
+  layout_type: '1x2' | '2x2' | '1x3' | '2x3';
   last_row_seats?: number;
   status: 'active' | 'inactive';
   approval_status?: 'pending' | 'approved' | 'rejected';

@@ -88,7 +88,7 @@ export const ownerApi = {
     phone_number: string;
     model: string;
     total_seats: number;
-    layout_type: '2x2' | '2x1';
+    layout_type: '1x2' | '2x2' | '1x3' | '2x3';
     last_row_seats: number;
   }) => api.post<{ bus: Bus }>('/buses', data),
 
@@ -97,7 +97,7 @@ export const ownerApi = {
     phone_number?: string;
     model?: string;
     total_seats?: number;
-    layout_type?: '2x2' | '2x1';
+    layout_type?: '1x2' | '2x2' | '1x3' | '2x3';
     last_row_seats?: number;
     status?: 'active' | 'inactive';
   }) => api.put<{ bus: Bus }>(`/buses/${id}`, data),
@@ -160,7 +160,7 @@ export const adminApi = {
     phone_number: string;
     model: string;
     total_seats: number;
-    layout_type: '2x2' | '2x1';
+    layout_type: '1x2' | '2x2' | '1x3' | '2x3';
     last_row_seats: number;
   }) => api.post('/admin/register-bus', data),
 

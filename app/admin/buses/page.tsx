@@ -30,7 +30,7 @@ export default function AdminBusesPage() {
     phone_number: '',
     model: '',
     total_seats: '12',
-    layout_type: '2x2' as '2x2' | '2x1',
+    layout_type: '2x2' as '1x2' | '2x2' | '1x3' | '2x3',
     last_row_seats: '4',
   });
 
@@ -466,11 +466,13 @@ export default function AdminBusesPage() {
                   <select
                     required
                     value={busForm.layout_type}
-                    onChange={(e) => setBusForm({ ...busForm, layout_type: e.target.value as '2x2' | '2x1' })}
+                    onChange={(e) => setBusForm({ ...busForm, layout_type: e.target.value as '1x2' | '2x2' | '1x3' | '2x3' })}
                     className="w-full px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
                   >
-                    <option value="2x2">2x2 (Standard)</option>
-                    <option value="2x1">2x1 (Luxury)</option>
+                    <option value="1x2">1x2</option>
+                    <option value="2x2">2x2</option>
+                    <option value="1x3">1x3</option>
+                    <option value="2x3">2x3</option>
                   </select>
                 </div>
                 <div>
