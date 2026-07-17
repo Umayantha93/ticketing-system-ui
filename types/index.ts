@@ -96,6 +96,7 @@ export interface OwnerStats {
   total_trips: number;
   total_bookings: number;
   total_revenue: number;
+  gross_revenue?: number;
   weekly_income: WeeklyIncome[];
   monthly_income: MonthlyIncome[];
   recent_bookings: Booking[];
@@ -109,10 +110,33 @@ export interface AdminStats {
   total_bookings: number;
   platform_revenue: number;
   bus_owner_revenue: number;
+  admin_service_revenue?: number;
+  admin_other_revenue?: number;
+  gross_revenue?: number;
+  weekly_ledger?: WeeklyLedger[];
+  balance_sheet?: BalanceSheet;
   weekly_income: WeeklyIncome[];
   monthly_income: MonthlyIncome[];
   bus_owners: BusOwnerBalance[];
   recent_bookings: Booking[];
+}
+
+export interface WeeklyLedger {
+  week: string;
+  bookings: number;
+  gross_income: number;
+  bus_owner_payout: number;
+  admin_service_income: number;
+  admin_other_income: number;
+  admin_profit: number;
+}
+
+export interface BalanceSheet {
+  gross_income: number;
+  bus_owner_payout: number;
+  admin_service_income: number;
+  admin_other_income: number;
+  admin_profit: number;
 }
 
 export interface WeeklyIncome {
@@ -136,6 +160,11 @@ export interface BusOwnerBalance {
   total_trips: number;
   total_bookings: number;
   total_revenue: number;
+  gross_income?: number;
+  owner_income?: number;
+  admin_service_income?: number;
+  admin_other_income?: number;
+  admin_profit?: number;
   platform_fee: number;
   net_earnings: number;
   weekly_income: WeeklyIncome[];

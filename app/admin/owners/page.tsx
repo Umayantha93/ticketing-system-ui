@@ -13,22 +13,32 @@ export default function AdminOwnersPage() {
   const [selectedOwner, setSelectedOwner] = useState<BusOwnerBalance | null>(null);
 
   useEffect(() => {
-    loadOwners();
-  }, []);
+    let mounted = true;
 
-  const loadOwners = async () => {
-    setLoading(true);
-    try {
-      const response = await adminApi.getStats();
-      console.log('Admin Stats Response:', response.data);
-      console.log('Bus Owners:', response.data.bus_owners);
-      setOwners(response.data.bus_owners || []);
-    } catch (error) {
-      console.error('Failed to load bus owners:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+    const fetchOwners = async () => {
+      try {
+        const response = await adminApi.getStats();
+        console.log('Admin Stats Response:', response.data);
+        console.log('Bus Owners:', response.data.bus_owners);
+
+        if (mounted) {
+          setOwners(response.data.bus_owners || []);
+        }
+      } catch (error) {
+        console.error('Failed to load bus owners:', error);
+      } finally {
+        if (mounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchOwners();
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   if (loading) {
     return (
@@ -115,19 +125,19 @@ export default function AdminOwnersPage() {
                 {/* Financial Breakdown */}
                 <div className="border-t border-border pt-3 space-y-1">
                   <div className="flex justify-between text-sm">
-                    <span className="text-muted">Gross Revenue</span>
+                    <span className="text-muted">Gross Collected (Customer)</span>
                     <span className="font-medium text-foreground">
-                      {formatCurrency(owner.total_revenue)}
+                      {formatCurrency(owner.gross_income ?? owner.total_revenue)}
                     </span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-muted">Platform Fee (LKR 100/seat)</span>
+                    <span className="text-muted">Admin Profit Share (10% + 6%)</span>
                     <span className="font-medium text-red-600">
                       - {formatCurrency(owner.platform_fee)}
                     </span>
                   </div>
                   <div className="flex justify-between text-sm font-semibold border-t border-border pt-1">
-                    <span className="text-foreground">Net Earnings</span>
+                    <span className="text-foreground">Owner Income (Base + 10%)</span>
                     <span className="text-green-600">
                       {formatCurrency(owner.net_earnings)}
                     </span>

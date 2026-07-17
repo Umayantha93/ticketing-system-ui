@@ -87,10 +87,6 @@ export default function OwnerDashboardPage() {
 
   const s = stats ?? mockStats;
 
-  // Bus owner's net earnings: total_revenue - platform fee (100/seat booked)
-  const platformFeeTotal = s.total_bookings * 100; // LKR 100 per seat goes to platform
-  const ownerNet = s.total_revenue - platformFeeTotal;
-
   return (
     <div className="space-y-8">
       {/* Welcome banner */}
@@ -118,16 +114,16 @@ export default function OwnerDashboardPage() {
           color="orange"
         />
         <StatCard
-          title="Gross Revenue"
+          title="Owner Income"
           value={formatCurrency(s.total_revenue)}
-          subtitle="Including platform fee"
+          subtitle="Base fare + 10% service share"
           icon={TrendingUp}
           color="green"
         />
         <StatCard
-          title="Net Earnings"
-          value={formatCurrency(ownerNet)}
-          subtitle="After platform fee"
+          title="Total Gross Collected"
+          value={formatCurrency(s.gross_revenue ?? 0)}
+          subtitle="Customer paid amount"
           icon={DollarSign}
           color="purple"
         />
@@ -242,44 +238,35 @@ export default function OwnerDashboardPage() {
       {/* Earnings breakdown */}
       <Card>
         <CardHeader>
-          <h3 className="font-semibold text-foreground">Earnings Breakdown</h3>
+          <h3 className="font-semibold text-foreground">Owner Earnings Summary</h3>
         </CardHeader>
         <CardBody>
           <div className="space-y-4">
             <div className="flex items-center justify-between py-3 border-b border-border">
               <div>
-                <div className="font-medium text-foreground">Base Ticket Price</div>
+                <div className="font-medium text-foreground">Total Gross Collected</div>
                 <div className="text-xs text-muted">
-                  LKR 1,200 × {s.total_bookings} bookings
+                  Ticket payments from customers
                 </div>
               </div>
               <div className="font-bold text-foreground">
-                {formatCurrency(1200 * s.total_bookings)}
+                {formatCurrency(s.gross_revenue ?? 0)}
               </div>
             </div>
             <div className="flex items-center justify-between py-3 border-b border-border">
               <div>
-                <div className="font-medium text-foreground">Online Booking Premium</div>
+                <div className="font-medium text-foreground">Owner Income (Base + 10%)</div>
                 <div className="text-xs text-muted">
-                  LKR 100 per seat (your share) × {s.total_bookings}
+                  Your payable amount from each booking
                 </div>
               </div>
-              <div className="font-bold text-accent">
-                + {formatCurrency(100 * s.total_bookings)}
-              </div>
-            </div>
-            <div className="flex items-center justify-between py-3 border-b border-border text-muted">
-              <div>
-                <div className="font-medium">Platform Fee Deducted</div>
-                <div className="text-xs">LKR 100 per seat (admin share) × {s.total_bookings}</div>
-              </div>
-              <div className="font-bold text-red-500">
-                - {formatCurrency(100 * s.total_bookings)}
+              <div className="font-bold text-primary">
+                {formatCurrency(s.total_revenue)}
               </div>
             </div>
             <div className="flex items-center justify-between py-3 font-bold text-lg">
-              <div className="text-foreground">Net Earnings</div>
-              <div className="text-primary">{formatCurrency(ownerNet)}</div>
+              <div className="text-foreground">Final Owner Income</div>
+              <div className="text-primary">{formatCurrency(s.total_revenue)}</div>
             </div>
           </div>
         </CardBody>

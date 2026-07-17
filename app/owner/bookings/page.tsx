@@ -200,7 +200,7 @@ export default function OwnerBookingsPage() {
         </div>
 
         <div className="bg-white rounded-2xl border border-border p-6 shadow-sm">
-          <div className="text-sm text-muted font-medium">Total Revenue</div>
+          <div className="text-sm text-muted font-medium">Owner Income</div>
           <div className="text-3xl font-bold text-primary mt-1">
             LKR {filteredBookings
               .filter((b) => b.payment_status === 'paid')
@@ -208,7 +208,7 @@ export default function OwnerBookingsPage() {
               .toFixed(2)
               .replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
           </div>
-          <div className="text-xs text-muted mt-1">From paid bookings</div>
+          <div className="text-xs text-muted mt-1">Base fare + 10% service share from paid bookings</div>
         </div>
       </div>
 

@@ -73,7 +73,7 @@ export const tripApi = {
 // ─── Bookings ────────────────────────────────────────────────────────────────
 
 export const bookingApi = {
-  create: (data: { trip_id: number; seat_ids: number[] }) =>
+  create: (data: { trip_id: number; seat_ids: number[]; onboarding_location?: string }) =>
     api.post('/bookings', data),
 
   myBookings: () =>
