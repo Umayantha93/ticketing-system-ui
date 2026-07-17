@@ -40,6 +40,10 @@ export default function AdminBusesPage() {
     service_name: '',
     email: '',
     phone_number: '',
+    bank_name: '',
+    bank_branch: '',
+    bank_account_name: '',
+    bank_account_number: '',
     password: '',
   });
 
@@ -117,6 +121,10 @@ export default function AdminBusesPage() {
         service_name: '',
         email: '',
         phone_number: '',
+        bank_name: '',
+        bank_branch: '',
+        bank_account_name: '',
+        bank_account_number: '',
         password: '',
       });
       setShowOwnerForm(false);
@@ -292,6 +300,58 @@ export default function AdminBusesPage() {
                     className="w-full px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
                     placeholder="Minimum 8 characters"
                     minLength={8}
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-1">
+                    Bank Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={ownerForm.bank_name}
+                    onChange={(e) => setOwnerForm({ ...ownerForm, bank_name: e.target.value })}
+                    className="w-full px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                    placeholder="Commercial Bank"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-1">
+                    Bank Branch *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={ownerForm.bank_branch}
+                    onChange={(e) => setOwnerForm({ ...ownerForm, bank_branch: e.target.value })}
+                    className="w-full px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                    placeholder="Kandy Branch"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-1">
+                    Account Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={ownerForm.bank_account_name}
+                    onChange={(e) => setOwnerForm({ ...ownerForm, bank_account_name: e.target.value })}
+                    className="w-full px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                    placeholder="Silva Transport (Pvt) Ltd"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-1">
+                    Account Number *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={ownerForm.bank_account_number}
+                    onChange={(e) => setOwnerForm({ ...ownerForm, bank_account_number: e.target.value })}
+                    className="w-full px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                    placeholder="1234567890"
                   />
                 </div>
               </div>

@@ -6,6 +6,10 @@ export interface User {
   service_name?: string; // For bus owners
   email: string;
   phone_number: string | null;
+  bank_name?: string | null;
+  bank_branch?: string | null;
+  bank_account_name?: string | null;
+  bank_account_number?: string | null;
   google_id?: string;
   role: UserRole;
 }
