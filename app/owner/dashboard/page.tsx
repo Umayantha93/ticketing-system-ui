@@ -57,7 +57,7 @@ const mockStats: OwnerStats = {
     },
   ],
   buses: [
-    { id: 1, user_id: 2, bus_number_plate: 'WP ND-4589', model: 'Yutong Luxury A/C', total_seats: 12, layout_type: '2x2', status: 'active' },
+    { id: 1, user_id: 2, bus_number_plate: 'WP ND-4589', phone_number: '0774445556', model: 'Yutong Luxury A/C', total_seats: 12, layout_type: '2x2', status: 'active' },
   ],
 };
 

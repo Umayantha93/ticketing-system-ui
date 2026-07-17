@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ticketApi } from '@/lib/api';
 import { Card, CardBody } from '@/components/ui/Card';
@@ -31,6 +31,20 @@ interface TicketData {
 }
 
 export default function TicketPage() {
+  return (
+    <Suspense
+      fallback={(
+        <div className="min-h-screen flex items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+        </div>
+      )}
+    >
+      <TicketPageContent />
+    </Suspense>
+  );
+}
+
+function TicketPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const bookingId = searchParams.get('id');

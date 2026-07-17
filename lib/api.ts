@@ -1,5 +1,5 @@
 import axios from 'axios';
-import type { Trip, Booking, Bus, Schedule, OwnerStats, AdminStats, DestinationLocation, AdminLedgerResponse } from '@/types';
+import type { Trip, Booking, Bus, Schedule, OwnerStats, AdminStats, DestinationLocation, AdminLedgerResponse, User } from '@/types';
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api';
 
@@ -49,10 +49,10 @@ export const authApi = {
   }) => api.post('/register', data),
 
   login: (data: { email: string; password: string }) =>
-    api.post<{ message: string; token: string; user?: { role: string } }>('/login', data),
+    api.post<{ message: string; token: string; user?: User }>('/login', data),
 
   googleSignIn: (id_token: string) =>
-    api.post<{ message: string; token: string; user: { role: string } }>('/auth/google', { id_token }),
+    api.post<{ message: string; token: string; user: User }>('/auth/google', { id_token }),
 
   logout: () => api.post('/logout'),
 };
