@@ -154,6 +154,10 @@ export const adminApi = {
     service_name: string;
     email: string;
     phone_number: string;
+    bank_name: string;
+    bank_branch: string;
+    bank_account_name: string;
+    bank_account_number: string;
     password: string;
   }) => api.post('/admin/register-bus-owner', data),
 
