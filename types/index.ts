@@ -17,7 +17,7 @@ export interface Bus {
   phone_number: string | null;
   model: string;
   total_seats: number;
-  layout_type: '2x2' | '2x1';
+  layout_type: '1x2' | '2x2' | '1x3' | '2x3';
   last_row_seats?: number;
   status: 'active' | 'inactive';
   approval_status?: 'pending' | 'approved' | 'rejected';
@@ -32,8 +32,19 @@ export interface Schedule {
   estimated_arrival_time: string;
   origin: string;
   destination: string;
+  origin_destination_id?: number | null;
+  destination_destination_id?: number | null;
   price: number;
   bus?: Bus;
+}
+
+export interface DestinationLocation {
+  id: number;
+  district_code: string;
+  name_en: string;
+  name_si: string;
+  name_ta: string;
+  aliases?: string[];
 }
 
 export type SeatStatus = 'available' | 'reserved' | 'booked';
@@ -85,6 +96,7 @@ export interface OwnerStats {
   total_trips: number;
   total_bookings: number;
   total_revenue: number;
+  gross_revenue?: number;
   weekly_income: WeeklyIncome[];
   monthly_income: MonthlyIncome[];
   recent_bookings: Booking[];
@@ -98,10 +110,60 @@ export interface AdminStats {
   total_bookings: number;
   platform_revenue: number;
   bus_owner_revenue: number;
+  admin_service_revenue?: number;
+  admin_other_revenue?: number;
+  gross_revenue?: number;
+  weekly_ledger?: WeeklyLedger[];
+  balance_sheet?: BalanceSheet;
   weekly_income: WeeklyIncome[];
   monthly_income: MonthlyIncome[];
   bus_owners: BusOwnerBalance[];
   recent_bookings: Booking[];
+}
+
+export interface LedgerRow {
+  label: string;
+  bookings: number;
+  gross_amount: number;
+  owner_payout_amount: number;
+  admin_service_amount: number;
+  admin_other_amount: number;
+  admin_profit_amount: number;
+}
+
+export interface LedgerSummary {
+  total_bookings: number;
+  gross_amount: number;
+  owner_payout_amount: number;
+  admin_service_amount: number;
+  admin_other_amount: number;
+  admin_profit_amount: number;
+}
+
+export interface AdminLedgerResponse {
+  period: 'weekly' | 'monthly';
+  start_date: string;
+  end_date: string;
+  rows: LedgerRow[];
+  summary: LedgerSummary;
+}
+
+export interface WeeklyLedger {
+  week: string;
+  bookings: number;
+  gross_income: number;
+  bus_owner_payout: number;
+  admin_service_income: number;
+  admin_other_income: number;
+  admin_profit: number;
+}
+
+export interface BalanceSheet {
+  gross_income: number;
+  bus_owner_payout: number;
+  admin_service_income: number;
+  admin_other_income: number;
+  admin_profit: number;
 }
 
 export interface WeeklyIncome {
@@ -125,6 +187,11 @@ export interface BusOwnerBalance {
   total_trips: number;
   total_bookings: number;
   total_revenue: number;
+  gross_income?: number;
+  owner_income?: number;
+  admin_service_income?: number;
+  admin_other_income?: number;
+  admin_profit?: number;
   platform_fee: number;
   net_earnings: number;
   weekly_income: WeeklyIncome[];

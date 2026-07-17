@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { ownerApi } from '@/lib/api';
-import type { Bus, Schedule } from '@/types';
+import { ownerApi, tripApi } from '@/lib/api';
+import type { Bus, DestinationLocation, Schedule } from '@/types';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import { CalendarDays, Loader2, Route, Clock3 } from 'lucide-react';
@@ -40,9 +40,10 @@ export default function OwnerSchedulesPage() {
   const [schedules, setSchedules] = useState<Schedule[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [destinations, setDestinations] = useState<DestinationLocation[]>([]);
 
-  const [origin, setOrigin] = useState<'Colombo' | 'Kandy'>('Colombo');
-  const [destination, setDestination] = useState<'Colombo' | 'Kandy'>('Kandy');
+  const [originDestinationId, setOriginDestinationId] = useState<number | null>(null);
+  const [destinationDestinationId, setDestinationDestinationId] = useState<number | null>(null);
   const [weekConfig, setWeekConfig] = useState<Record<DayName, DayConfig>>(() => ({
     Monday: defaultDayConfig(),
     Tuesday: defaultDayConfig(),
@@ -58,11 +59,21 @@ export default function OwnerSchedulesPage() {
 
     const loadBuses = async () => {
       try {
-        const res = await ownerApi.getBuses();
+        const [busRes, destinationRes] = await Promise.all([
+          ownerApi.getBuses(),
+          tripApi.getLocations(),
+        ]);
         if (!active) return;
-        setBuses(res.data);
-        if (res.data.length) {
-          setSelectedBusId(res.data[0].id);
+        setBuses(busRes.data);
+        setDestinations(destinationRes.data.locations);
+
+        if (busRes.data.length) {
+          setSelectedBusId(busRes.data[0].id);
+        }
+
+        if (destinationRes.data.locations.length >= 2) {
+          setOriginDestinationId(destinationRes.data.locations[0].id);
+          setDestinationDestinationId(destinationRes.data.locations[1].id);
         }
       } catch {
         if (active) {
@@ -145,7 +156,12 @@ export default function OwnerSchedulesPage() {
       return;
     }
 
-    if (origin === destination) {
+    if (!originDestinationId || !destinationDestinationId) {
+      toast.error('Select origin and destination');
+      return;
+    }
+
+    if (originDestinationId === destinationDestinationId) {
       toast.error('Origin and destination must be different');
       return;
     }
@@ -162,8 +178,8 @@ export default function OwnerSchedulesPage() {
         const cfg = weekConfig[day];
         await ownerApi.createSchedule({
           bus_id: selectedBusId,
-          origin,
-          destination,
+          origin_destination_id: originDestinationId,
+          destination_destination_id: destinationDestinationId,
           day_of_week: day,
           departure_time: cfg.departure_time,
           estimated_arrival_time: cfg.estimated_arrival_time,
@@ -238,23 +254,31 @@ export default function OwnerSchedulesPage() {
               <div>
                 <label className="block text-sm font-medium text-foreground mb-1">Origin</label>
                 <select
-                  value={origin}
-                  onChange={(e) => setOrigin(e.target.value as 'Colombo' | 'Kandy')}
+                  value={originDestinationId ?? ''}
+                  onChange={(e) => setOriginDestinationId(Number(e.target.value))}
                   className="w-full px-3 py-2 border border-border rounded-lg outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 bg-white"
                 >
-                  <option value="Colombo">Colombo</option>
-                  <option value="Kandy">Kandy</option>
+                  <option value="" disabled>Select origin</option>
+                  {destinations.map((destination) => (
+                    <option key={`origin-${destination.id}`} value={destination.id}>
+                      {destination.name_en} ({destination.name_si} / {destination.name_ta})
+                    </option>
+                  ))}
                 </select>
               </div>
               <div>
                 <label className="block text-sm font-medium text-foreground mb-1">Destination</label>
                 <select
-                  value={destination}
-                  onChange={(e) => setDestination(e.target.value as 'Colombo' | 'Kandy')}
+                  value={destinationDestinationId ?? ''}
+                  onChange={(e) => setDestinationDestinationId(Number(e.target.value))}
                   className="w-full px-3 py-2 border border-border rounded-lg outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 bg-white"
                 >
-                  <option value="Colombo">Colombo</option>
-                  <option value="Kandy">Kandy</option>
+                  <option value="" disabled>Select destination</option>
+                  {destinations.map((destination) => (
+                    <option key={`destination-${destination.id}`} value={destination.id}>
+                      {destination.name_en} ({destination.name_si} / {destination.name_ta})
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>

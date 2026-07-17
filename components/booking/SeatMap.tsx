@@ -8,7 +8,7 @@ import type { TripSeat } from '@/types';
 interface SeatMapProps {
   seats: TripSeat[];
   totalSeats: number;
-  layoutType: '2x2' | '2x1';
+  layoutType: '1x2' | '2x2' | '1x3' | '2x3';
   lastRowSeats?: number;
   selectedIds: number[];
   onToggle: (seat: TripSeat) => void;
@@ -77,9 +77,12 @@ export default function SeatMap({
   const remaining = Math.max(0, maxBookable - alreadyBooked);
   const capacityReached = remaining === 0 && selectedIds.length === 0;
 
-  // Columns per side
-  const leftCols = 2;
-  const rightCols = layoutType === '2x2' ? 2 : 1;
+  // Columns per side derived from layout type (e.g. 1x3 => left:1, right:3)
+  const [leftCols, rightCols] = useMemo(() => {
+    const [left, right] = layoutType.split('x').map((value) => Number(value));
+
+    return [Math.max(0, left || 0), Math.max(0, right || 0)];
+  }, [layoutType]);
 
   return (
     <div className="flex flex-col items-center gap-6">
@@ -100,7 +103,7 @@ export default function SeatMap({
               const rowSeats = grouped[row];
               const isRearBenchRow = row === lastRowKey && rowSeats.length === (lastRowSeats ?? rowSeats.length);
               const left = rowSeats.filter((s) => getSeatCol(s.seat_number) <= leftCols);
-              const right = rowSeats.filter((s) => getSeatCol(s.seat_number) > leftCols);
+              const right = rowSeats.filter((s) => getSeatCol(s.seat_number) > leftCols && getSeatCol(s.seat_number) <= leftCols + rightCols);
 
               if (isRearBenchRow) {
                 return (

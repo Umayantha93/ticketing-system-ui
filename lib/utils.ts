@@ -2,8 +2,8 @@ import { type ClassValue, clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { format, parseISO } from 'date-fns';
 
-export const SERVICE_CHARGE = 400;
-export const VAT_RATE = 0.18;
+export const SERVICE_CHARGE_RATE = 0.20;
+export const OTHER_CHARGE_RATE = 0.06;
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -48,22 +48,10 @@ export function formatTime(timeStr: string): string {
 }
 
 export function calculateOnlinePrice(basePrice: number): number {
-  return Math.round((parsePrice(basePrice) + SERVICE_CHARGE) * 100) / 100;
-}
-
-export function calculateVAT(basePrice: number): number {
-  const subTotal = calculateOnlinePrice(basePrice);
-  return Math.round(subTotal * VAT_RATE * 100) / 100;
-}
-
-export function getPriceWithoutVAT(basePrice: number): number {
-  return Math.round((parsePrice(basePrice) + SERVICE_CHARGE) * 100) / 100;
-}
-
-export function calculatePriceWithVAT(basePrice: number): number {
-  const subTotal = calculateOnlinePrice(basePrice);
-  const vat = calculateVAT(basePrice);
-  return Math.round((subTotal + vat) * 100) / 100;
+  const base = parsePrice(basePrice);
+  const serviceCharge = base * SERVICE_CHARGE_RATE;
+  const otherCharge = base * OTHER_CHARGE_RATE;
+  return Math.round((base + serviceCharge + otherCharge) * 100) / 100;
 }
 
 export function calculateMaxBookableSeats(totalSeats: number): number {

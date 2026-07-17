@@ -1,5 +1,5 @@
 import axios from 'axios';
-import type { Trip, Booking, Bus, Schedule, OwnerStats, AdminStats } from '@/types';
+import type { Trip, Booking, Bus, Schedule, OwnerStats, AdminStats, DestinationLocation, AdminLedgerResponse } from '@/types';
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api';
 
@@ -60,6 +60,9 @@ export const authApi = {
 // ─── Trips ───────────────────────────────────────────────────────────────────
 
 export const tripApi = {
+  getLocations: () =>
+    api.get<{ locations: DestinationLocation[] }>('/trips/locations'),
+
   search: (origin: string, destination: string, date: string) =>
     api.get<Trip[]>('/trips', { params: { origin, destination, date } }),
 
@@ -70,7 +73,7 @@ export const tripApi = {
 // ─── Bookings ────────────────────────────────────────────────────────────────
 
 export const bookingApi = {
-  create: (data: { trip_id: number; seat_ids: number[] }) =>
+  create: (data: { trip_id: number; seat_ids: number[]; onboarding_location?: string }) =>
     api.post('/bookings', data),
 
   myBookings: () =>
@@ -85,7 +88,7 @@ export const ownerApi = {
     phone_number: string;
     model: string;
     total_seats: number;
-    layout_type: '2x2' | '2x1';
+    layout_type: '1x2' | '2x2' | '1x3' | '2x3';
     last_row_seats: number;
   }) => api.post<{ bus: Bus }>('/buses', data),
 
@@ -94,15 +97,15 @@ export const ownerApi = {
     phone_number?: string;
     model?: string;
     total_seats?: number;
-    layout_type?: '2x2' | '2x1';
+    layout_type?: '1x2' | '2x2' | '1x3' | '2x3';
     last_row_seats?: number;
     status?: 'active' | 'inactive';
   }) => api.put<{ bus: Bus }>(`/buses/${id}`, data),
 
   createSchedule: (data: {
     bus_id: number;
-    origin: string;
-    destination: string;
+    origin_destination_id: number;
+    destination_destination_id: number;
     day_of_week: 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday' | 'Sunday';
     departure_time: string;
     estimated_arrival_time: string;
@@ -127,6 +130,9 @@ export const ownerApi = {
 export const adminApi = {
   getStats: () =>
     api.get<AdminStats>('/admin/stats'),
+
+  getLedger: (params?: { period?: 'weekly' | 'monthly'; month?: string; start_date?: string; end_date?: string }) =>
+    api.get<AdminLedgerResponse>('/admin/ledger', { params }),
 
   getAllBookings: () =>
     api.get<Booking[]>('/admin/bookings'),
@@ -157,7 +163,7 @@ export const adminApi = {
     phone_number: string;
     model: string;
     total_seats: number;
-    layout_type: '2x2' | '2x1';
+    layout_type: '1x2' | '2x2' | '1x3' | '2x3';
     last_row_seats: number;
   }) => api.post('/admin/register-bus', data),
 

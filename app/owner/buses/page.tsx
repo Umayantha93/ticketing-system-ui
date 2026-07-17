@@ -43,7 +43,7 @@ export default function OwnerBusesPage() {
       phone_number: formData.get('phone_number') as string,
       model: formData.get('model') as string,
       total_seats: parseInt(formData.get('total_seats') as string),
-      layout_type: formData.get('layout_type') as '2x2' | '2x1',
+      layout_type: formData.get('layout_type') as '1x2' | '2x2' | '1x3' | '2x3',
       last_row_seats: parseInt(formData.get('last_row_seats') as string),
     };
 
@@ -67,7 +67,7 @@ export default function OwnerBusesPage() {
       phone_number: formData.get('phone_number') as string,
       model: formData.get('model') as string,
       total_seats: parseInt(formData.get('total_seats') as string),
-      layout_type: formData.get('layout_type') as '2x2' | '2x1',
+      layout_type: formData.get('layout_type') as '1x2' | '2x2' | '1x3' | '2x3',
       last_row_seats: parseInt(formData.get('last_row_seats') as string),
       status: formData.get('status') as 'active' | 'inactive',
     };
@@ -269,8 +269,10 @@ export default function OwnerBusesPage() {
                   className="w-full px-3 py-2 border border-border rounded-lg outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   required
                 >
+                  <option value="1x2">1x2</option>
                   <option value="2x2">2x2</option>
-                  <option value="2x1">2x1</option>
+                  <option value="1x3">1x3</option>
+                  <option value="2x3">2x3</option>
                 </select>
               </div>
 
@@ -399,8 +401,10 @@ export default function OwnerBusesPage() {
                   className="w-full px-3 py-2 border border-border rounded-lg outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   required
                 >
-                  <option value="2x2">2x2 (Standard)</option>
-                  <option value="2x1">2x1 (Luxury)</option>
+                  <option value="1x2">1x2</option>
+                  <option value="2x2">2x2</option>
+                  <option value="1x3">1x3</option>
+                  <option value="2x3">2x3</option>
                 </select>
               </div>
 

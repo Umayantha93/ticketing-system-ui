@@ -9,7 +9,7 @@ import BookingsTable from '@/components/dashboard/BookingsTable';
 import { Card, CardHeader, CardBody } from '@/components/ui/Card';
 import { formatCurrency } from '@/lib/utils';
 import {
-  Users, Bus, Ticket, TrendingUp, DollarSign, Loader2, Shield, ArrowUpRight
+  Users, Bus, Ticket, TrendingUp, DollarSign, Loader2, Shield
 } from 'lucide-react';
 
 // Mock data for demo when backend admin endpoints are not yet implemented
@@ -18,13 +18,61 @@ const mockStats: AdminStats = {
   total_buses: 8,
   total_trips: 240,
   total_bookings: 1863,
-  platform_revenue: 186300,
-  bus_owner_revenue: 2048460,
+  platform_revenue: 300000,
+  bus_owner_revenue: 2400000,
+  admin_service_revenue: 180000,
+  admin_other_revenue: 120000,
+  gross_revenue: 2700000,
+  balance_sheet: {
+    gross_income: 2700000,
+    bus_owner_payout: 2400000,
+    admin_service_income: 180000,
+    admin_other_income: 120000,
+    admin_profit: 300000,
+  },
+  weekly_ledger: [
+    {
+      week: 'Week 1',
+      bookings: 386,
+      gross_income: 640000,
+      bus_owner_payout: 568000,
+      admin_service_income: 43000,
+      admin_other_income: 29000,
+      admin_profit: 72000,
+    },
+    {
+      week: 'Week 2',
+      bookings: 442,
+      gross_income: 700000,
+      bus_owner_payout: 621000,
+      admin_service_income: 47000,
+      admin_other_income: 32000,
+      admin_profit: 79000,
+    },
+    {
+      week: 'Week 3',
+      bookings: 518,
+      gross_income: 715000,
+      bus_owner_payout: 634000,
+      admin_service_income: 48000,
+      admin_other_income: 33000,
+      admin_profit: 81000,
+    },
+    {
+      week: 'Week 4',
+      bookings: 517,
+      gross_income: 645000,
+      bus_owner_payout: 577000,
+      admin_service_income: 42000,
+      admin_other_income: 26000,
+      admin_profit: 68000,
+    },
+  ],
   weekly_income: [
-    { week: 'Week 1', total: 38600, bookings: 386 },
-    { week: 'Week 2', total: 44200, bookings: 442 },
-    { week: 'Week 3', total: 51800, bookings: 518 },
-    { week: 'Week 4', total: 51700, bookings: 517 },
+    { week: 'Week 1', total: 640000, bookings: 386 },
+    { week: 'Week 2', total: 700000, bookings: 442 },
+    { week: 'Week 3', total: 715000, bookings: 518 },
+    { week: 'Week 4', total: 645000, bookings: 517 },
   ],
   monthly_income: [
     { month: 'Jan', total: 124000, bookings: 1240 },
@@ -38,7 +86,14 @@ const mockStats: AdminStats = {
     {
       id: 2, name: 'Anura Silva', service_name: 'Anura Bus Owners', email: 'owner@bookkara.com',
       total_buses: 3, total_trips: 84, total_bookings: 648,
-      total_revenue: 972000, platform_fee: 64800, net_earnings: 907200,
+      total_revenue: 914000,
+      gross_income: 1038000,
+      owner_income: 914000,
+      admin_service_income: 72000,
+      admin_other_income: 52000,
+      admin_profit: 124000,
+      platform_fee: 124000,
+      net_earnings: 914000,
       weekly_income: [
         { week: 'Week 1', total: 168000, bookings: 112 },
         { week: 'Week 2', total: 201000, bookings: 134 },
@@ -55,7 +110,14 @@ const mockStats: AdminStats = {
     {
       id: 3, name: 'K.M. Perera', service_name: 'Perera Transport', email: 'perera@transport.lk',
       total_buses: 2, total_trips: 60, total_bookings: 432,
-      total_revenue: 648000, platform_fee: 43200, net_earnings: 604800,
+      total_revenue: 612000,
+      gross_income: 694000,
+      owner_income: 612000,
+      admin_service_income: 47000,
+      admin_other_income: 35000,
+      admin_profit: 82000,
+      platform_fee: 82000,
+      net_earnings: 612000,
       weekly_income: [
         { week: 'Week 1', total: 112000, bookings: 74 },
         { week: 'Week 2', total: 129000, bookings: 86 },
@@ -128,6 +190,9 @@ export default function AdminDashboardPage() {
   }
 
   const s = stats ?? mockStats;
+  const totalSplitBase = (s.platform_revenue || 0) + (s.bus_owner_revenue || 0);
+  const adminSharePct = totalSplitBase > 0 ? ((s.platform_revenue || 0) / totalSplitBase) * 100 : 0;
+  const ownerSharePct = totalSplitBase > 0 ? ((s.bus_owner_revenue || 0) / totalSplitBase) * 100 : 0;
 
   return (
     <div className="space-y-8">
@@ -160,7 +225,7 @@ export default function AdminDashboardPage() {
                 {formatCurrency(s.platform_revenue)}
               </p>
               <p className="text-xs text-muted mt-1">
-                LKR 100 × {s.total_bookings.toLocaleString()} bookings
+                10% service share + 6% other charges
               </p>
             </div>
             <div className="p-3 rounded-xl bg-primary text-white shadow-sm">
@@ -170,11 +235,11 @@ export default function AdminDashboardPage() {
           <div className="mt-4 h-2 bg-slate-100 rounded-full overflow-hidden">
             <div
               className="h-full bg-primary rounded-full"
-              style={{ width: `${(s.platform_revenue / (s.platform_revenue + s.bus_owner_revenue)) * 100}%` }}
+              style={{ width: `${adminSharePct}%` }}
             />
           </div>
           <p className="text-xs text-muted mt-1">
-            {((s.platform_revenue / (s.platform_revenue + s.bus_owner_revenue)) * 100).toFixed(1)}% of total revenue
+            {adminSharePct.toFixed(1)}% of total split revenue
           </p>
         </div>
 
@@ -186,7 +251,7 @@ export default function AdminDashboardPage() {
                 {formatCurrency(s.bus_owner_revenue)}
               </p>
               <p className="text-xs text-muted mt-1">
-                Combined earnings across all owners
+                Base fare + 10% service share
               </p>
             </div>
             <div className="p-3 rounded-xl bg-secondary text-white shadow-sm">
@@ -196,39 +261,57 @@ export default function AdminDashboardPage() {
           <div className="mt-4 h-2 bg-slate-100 rounded-full overflow-hidden">
             <div
               className="h-full bg-secondary rounded-full"
-              style={{ width: `${(s.bus_owner_revenue / (s.platform_revenue + s.bus_owner_revenue)) * 100}%` }}
+              style={{ width: `${ownerSharePct}%` }}
             />
           </div>
           <p className="text-xs text-muted mt-1">
-            {((s.bus_owner_revenue / (s.platform_revenue + s.bus_owner_revenue)) * 100).toFixed(1)}% of total revenue
+            {ownerSharePct.toFixed(1)}% of total split revenue
           </p>
         </div>
       </div>
 
-      {/* Revenue chart */}
-      <RevenueChart data={s.monthly_income} title="Platform Monthly Revenue & Bookings" />
-
-      {/* Weekly breakdown */}
       <Card>
         <CardHeader>
-          <h3 className="font-semibold text-foreground">Weekly Income Summary</h3>
+          <h3 className="font-semibold text-foreground">Admin Balance Sheet</h3>
         </CardHeader>
         <CardBody>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            {s.weekly_income.map((w) => (
-              <div key={w.week} className="bg-slate-50 rounded-xl p-4 border border-border">
-                <div className="text-xs text-muted font-semibold uppercase mb-2">{w.week}</div>
-                <div className="text-xl font-bold text-foreground">{formatCurrency(w.total)}</div>
-                <div className="text-xs text-muted mt-0.5">{w.bookings} bookings</div>
-                <div className="text-xs text-accent font-medium mt-1">
-                  <ArrowUpRight className="inline h-3 w-3" />
-                  {formatCurrency(w.total * 0.09)} platform fee
-                </div>
-              </div>
-            ))}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <div className="bg-slate-50 rounded-xl border border-border p-4">
+              <p className="text-xs uppercase text-muted font-semibold mb-1">Gross Income</p>
+              <p className="text-lg font-bold text-foreground">
+                {formatCurrency(s.balance_sheet?.gross_income ?? s.gross_revenue ?? 0)}
+              </p>
+            </div>
+            <div className="bg-red-50 rounded-xl border border-red-100 p-4">
+              <p className="text-xs uppercase text-red-700 font-semibold mb-1">Bus Owner Payout</p>
+              <p className="text-lg font-bold text-red-700">
+                - {formatCurrency(s.balance_sheet?.bus_owner_payout ?? s.bus_owner_revenue ?? 0)}
+              </p>
+            </div>
+            <div className="bg-blue-50 rounded-xl border border-blue-100 p-4">
+              <p className="text-xs uppercase text-blue-700 font-semibold mb-1">Admin Service (10%)</p>
+              <p className="text-lg font-bold text-blue-700">
+                {formatCurrency(s.balance_sheet?.admin_service_income ?? s.admin_service_revenue ?? 0)}
+              </p>
+            </div>
+            <div className="bg-teal-50 rounded-xl border border-teal-100 p-4">
+              <p className="text-xs uppercase text-teal-700 font-semibold mb-1">Admin Other (6%)</p>
+              <p className="text-lg font-bold text-teal-700">
+                {formatCurrency(s.balance_sheet?.admin_other_income ?? s.admin_other_revenue ?? 0)}
+              </p>
+            </div>
+            <div className="bg-primary/10 rounded-xl border border-primary/20 p-4">
+              <p className="text-xs uppercase text-primary font-semibold mb-1">Admin Profit</p>
+              <p className="text-lg font-bold text-primary">
+                {formatCurrency(s.balance_sheet?.admin_profit ?? s.platform_revenue ?? 0)}
+              </p>
+            </div>
           </div>
         </CardBody>
       </Card>
+
+      {/* Revenue chart */}
+      <RevenueChart data={s.monthly_income} title="Platform Monthly Revenue & Bookings" />
 
       {/* Bus Owner Balance Sheets */}
       <Card>
@@ -263,7 +346,7 @@ export default function AdminDashboardPage() {
                   </div>
                   <div className="text-right">
                     <div className="font-bold text-primary">{formatCurrency(owner.net_earnings)}</div>
-                    <div className="text-xs text-muted">net earnings</div>
+                    <div className="text-xs text-muted">owner income</div>
                   </div>
                 </button>
 
@@ -289,15 +372,15 @@ export default function AdminDashboardPage() {
                     {/* Earnings breakdown */}
                     <div className="border border-border rounded-xl overflow-hidden text-sm">
                       <div className="flex justify-between px-4 py-3 bg-slate-50 font-semibold text-foreground">
-                        <span>Gross Revenue</span>
-                        <span>{formatCurrency(owner.total_revenue)}</span>
+                        <span>Gross Collected (Customer)</span>
+                        <span>{formatCurrency(owner.gross_income ?? owner.total_revenue)}</span>
                       </div>
                       <div className="flex justify-between px-4 py-3 text-red-600 border-t border-border">
-                        <span>Platform Fee (LKR 100 × {owner.total_bookings})</span>
+                        <span>Admin Profit Share (10% + 6%)</span>
                         <span>− {formatCurrency(owner.platform_fee)}</span>
                       </div>
                       <div className="flex justify-between px-4 py-3 font-bold text-primary border-t border-border bg-primary/5">
-                        <span>Net Earnings</span>
+                        <span>Owner Income (Base + 10%)</span>
                         <span>{formatCurrency(owner.net_earnings)}</span>
                       </div>
                     </div>

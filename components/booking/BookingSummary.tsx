@@ -2,14 +2,11 @@ import {
   formatCurrency,
   formatTime,
   calculateOnlinePrice,
-  calculateVAT,
-  calculatePriceWithVAT,
-  SERVICE_CHARGE,
   parsePrice,
 } from '@/lib/utils';
 import type { Trip, TripSeat } from '@/types';
 import Button from '@/components/ui/Button';
-import { CreditCard, Info } from 'lucide-react';
+import { CreditCard } from 'lucide-react';
 
 interface BookingSummaryProps {
   trip: Trip;
@@ -25,10 +22,8 @@ export default function BookingSummary({
   loading,
 }: BookingSummaryProps) {
   const basePrice = parsePrice(trip.schedule?.price);
-  const subTotalPerSeat = calculateOnlinePrice(basePrice);
-  const vatPerSeat = calculateVAT(basePrice);
-  const onlinePrice = calculatePriceWithVAT(basePrice);
-  const total = Math.round(onlinePrice * selectedSeats.length * 100) / 100;
+  const ticketPricePerSeat = calculateOnlinePrice(basePrice);
+  const total = Math.round(ticketPricePerSeat * selectedSeats.length * 100) / 100;
 
   return (
     <div className="bg-white rounded-2xl border border-border shadow-sm overflow-hidden">
@@ -57,21 +52,9 @@ export default function BookingSummary({
 
         {/* Pricing */}
         <div className="space-y-2">
-          <div className="flex justify-between text-sm">
-            <span className="text-muted">Base fare</span>
-            <span>{formatCurrency(basePrice)}</span>
-          </div>
-          <div className="flex justify-between text-sm">
-            <span className="text-muted">Service fee</span>
-            <span>{formatCurrency(SERVICE_CHARGE)}</span>
-          </div>
-          <div className="flex justify-between text-sm">
-            <span className="text-muted">VAT (18%)</span>
-            <span>{formatCurrency(vatPerSeat)}</span>
-          </div>
           <div className="flex justify-between text-sm font-semibold border-t border-border pt-2">
-            <span>Price per seat</span>
-            <span className="text-primary">{formatCurrency(onlinePrice)}</span>
+            <span>Ticket price per seat</span>
+            <span className="text-primary">{formatCurrency(ticketPricePerSeat)}</span>
           </div>
         </div>
 
@@ -90,7 +73,7 @@ export default function BookingSummary({
               ))}
             </div>
             <div className="mt-3 flex justify-between text-sm font-bold">
-              <span>{selectedSeats.length} seat(s) × {formatCurrency(onlinePrice)}</span>
+              <span>{selectedSeats.length} seat(s) × {formatCurrency(ticketPricePerSeat)}</span>
             </div>
           </div>
         ) : (
