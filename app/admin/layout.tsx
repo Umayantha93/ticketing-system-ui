@@ -5,13 +5,14 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import {
-  Bus, LayoutDashboard, Users, Ticket, LogOut, Menu, X, Shield, TrendingUp
+  Bus, LayoutDashboard, Users, Ticket, LogOut, Menu, X, Shield, TrendingUp, FileText
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import BrandLogo from '@/components/layout/BrandLogo';
 
 const navItems = [
   { href: '/admin/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+  { href: '/admin/ledger', icon: FileText, label: 'Ledger' },
   { href: '/admin/bookings', icon: Ticket, label: 'All Bookings' },
   { href: '/admin/owners', icon: Users, label: 'Bus Owners' },
   { href: '/admin/buses', icon: Bus, label: 'All Buses' },

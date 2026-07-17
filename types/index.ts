@@ -121,6 +121,33 @@ export interface AdminStats {
   recent_bookings: Booking[];
 }
 
+export interface LedgerRow {
+  label: string;
+  bookings: number;
+  gross_amount: number;
+  owner_payout_amount: number;
+  admin_service_amount: number;
+  admin_other_amount: number;
+  admin_profit_amount: number;
+}
+
+export interface LedgerSummary {
+  total_bookings: number;
+  gross_amount: number;
+  owner_payout_amount: number;
+  admin_service_amount: number;
+  admin_other_amount: number;
+  admin_profit_amount: number;
+}
+
+export interface AdminLedgerResponse {
+  period: 'weekly' | 'monthly';
+  start_date: string;
+  end_date: string;
+  rows: LedgerRow[];
+  summary: LedgerSummary;
+}
+
 export interface WeeklyLedger {
   week: string;
   bookings: number;

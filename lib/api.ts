@@ -1,5 +1,5 @@
 import axios from 'axios';
-import type { Trip, Booking, Bus, Schedule, OwnerStats, AdminStats, DestinationLocation } from '@/types';
+import type { Trip, Booking, Bus, Schedule, OwnerStats, AdminStats, DestinationLocation, AdminLedgerResponse } from '@/types';
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api';
 
@@ -130,6 +130,9 @@ export const ownerApi = {
 export const adminApi = {
   getStats: () =>
     api.get<AdminStats>('/admin/stats'),
+
+  getLedger: (params?: { period?: 'weekly' | 'monthly'; month?: string; start_date?: string; end_date?: string }) =>
+    api.get<AdminLedgerResponse>('/admin/ledger', { params }),
 
   getAllBookings: () =>
     api.get<Booking[]>('/admin/bookings'),

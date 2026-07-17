@@ -313,56 +313,6 @@ export default function AdminDashboardPage() {
       {/* Revenue chart */}
       <RevenueChart data={s.monthly_income} title="Platform Monthly Revenue & Bookings" />
 
-      {/* Weekly breakdown */}
-      <Card>
-        <CardHeader>
-          <h3 className="font-semibold text-foreground">Weekly Ledger</h3>
-        </CardHeader>
-        <CardBody>
-          {(s.weekly_ledger?.length ?? 0) > 0 ? (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-border">
-                    <th className="pb-3 text-left text-xs font-semibold text-muted uppercase tracking-wider">Week</th>
-                    <th className="pb-3 text-right text-xs font-semibold text-muted uppercase tracking-wider">Gross</th>
-                    <th className="pb-3 text-right text-xs font-semibold text-muted uppercase tracking-wider">Owner Payout</th>
-                    <th className="pb-3 text-right text-xs font-semibold text-muted uppercase tracking-wider">Admin 10%</th>
-                    <th className="pb-3 text-right text-xs font-semibold text-muted uppercase tracking-wider">Admin 6%</th>
-                    <th className="pb-3 text-right text-xs font-semibold text-muted uppercase tracking-wider">Admin Profit</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/60">
-                  {s.weekly_ledger?.map((w) => (
-                    <tr key={w.week}>
-                      <td className="py-3">
-                        <div className="font-medium text-foreground">{w.week}</div>
-                        <div className="text-xs text-muted">{w.bookings} bookings</div>
-                      </td>
-                      <td className="py-3 text-right font-medium text-foreground">{formatCurrency(w.gross_income)}</td>
-                      <td className="py-3 text-right font-medium text-red-600">- {formatCurrency(w.bus_owner_payout)}</td>
-                      <td className="py-3 text-right font-medium text-blue-700">{formatCurrency(w.admin_service_income)}</td>
-                      <td className="py-3 text-right font-medium text-teal-700">{formatCurrency(w.admin_other_income)}</td>
-                      <td className="py-3 text-right font-bold text-primary">{formatCurrency(w.admin_profit)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              {s.weekly_income.map((w) => (
-                <div key={w.week} className="bg-slate-50 rounded-xl p-4 border border-border">
-                  <div className="text-xs text-muted font-semibold uppercase mb-2">{w.week}</div>
-                  <div className="text-xl font-bold text-foreground">{formatCurrency(w.total)}</div>
-                  <div className="text-xs text-muted mt-0.5">{w.bookings} bookings</div>
-                </div>
-              ))}
-            </div>
-          )}
-        </CardBody>
-      </Card>
-
       {/* Bus Owner Balance Sheets */}
       <Card>
         <CardHeader>
