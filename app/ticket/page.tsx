@@ -179,7 +179,7 @@ function TicketPageContent() {
           {/* Header */}
           <div className="bg-gradient-to-r from-blue-900 to-blue-600 text-white p-8 text-center">
             <img
-              src="/bookkara-logo.png"
+              src="/bookkara-logo.svg"
               alt="BookKara"
               width={220}
               height={50}
@@ -313,7 +313,7 @@ function TicketPageContent() {
           {/* Footer */}
           <div className="bg-gray-50 border-t border-gray-200 p-6 text-center text-xs text-gray-600">
             <img
-              src="/bookkara-logo.png"
+              src="/bookkara-logo.svg"
               alt="BookKara"
               width={180}
               height={42}
