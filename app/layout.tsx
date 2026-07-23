@@ -17,24 +17,26 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://bookkara.com"),
   title: "BookKara — Smart Bus Ticket Booking",
   description:
     "Discover buses, compare schedules, and book seats in minutes with BookKara.",
   icons: {
-    icon: "/bookkara-logo.svg",
-    shortcut: "/bookkara-logo.svg",
-    apple: "/bookkara-logo.svg",
+    icon: "/bookkara-logo.png",
+    shortcut: "/bookkara-logo.png",
+    apple: "/bookkara-logo.png",
   },
   openGraph: {
     title: "BookKara — Smart Bus Ticket Booking",
     description:
       "Discover buses, compare schedules, and book seats in minutes with BookKara.",
     siteName: "BookKara",
+    url: "https://bookkara.com",
     images: [
       {
-        url: "/opengraph-image",
-        width: 1200,
-        height: 1200,
+        url: "/bookkara-logo.png",
+        width: 1187,
+        height: 322,
         alt: "BookKara — Smart Bus Ticket Booking",
       },
     ],
@@ -45,7 +47,7 @@ export const metadata: Metadata = {
     title: "BookKara — Smart Bus Ticket Booking",
     description:
       "Discover buses, compare schedules, and book seats in minutes with BookKara.",
-    images: ["/opengraph-image"],
+    images: ["/bookkara-logo.png"],
   },
 };
 
