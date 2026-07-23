@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     url: "https://bookkara.com",
     images: [
       {
-        url: "/bookkara-logo.png",
+        url: "https://bookkara.com/bookkara-logo.png?v=20260723",
         width: 1187,
         height: 322,
         alt: "BookKara — Smart Bus Ticket Booking",
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
     title: "BookKara — Smart Bus Ticket Booking",
     description:
       "Discover buses, compare schedules, and book seats in minutes with BookKara.",
-    images: ["/bookkara-logo.png"],
+    images: ["https://bookkara.com/bookkara-logo.png?v=20260723"],
   },
 };
 
