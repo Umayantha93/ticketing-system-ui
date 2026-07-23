@@ -56,6 +56,39 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${manrope.variable} ${spaceGrotesk.variable} h-full antialiased`}>
+      <head>
+        <meta property="og:title" content="BookKara — Smart Bus Ticket Booking" />
+        <meta
+          property="og:description"
+          content="Discover buses, compare schedules, and book seats in minutes with BookKara."
+        />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://bookkara.com" />
+        <meta property="og:site_name" content="BookKara" />
+        <meta
+          property="og:image"
+          content="https://bookkara.com/bookkara-logo.png?v=20260723"
+        />
+        <meta property="og:image:secure_url" content="https://bookkara.com/bookkara-logo.png?v=20260723" />
+        <meta property="og:image:type" content="image/png" />
+        <meta property="og:image:width" content="1187" />
+        <meta property="og:image:height" content="322" />
+
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="BookKara — Smart Bus Ticket Booking" />
+        <meta
+          name="twitter:description"
+          content="Discover buses, compare schedules, and book seats in minutes with BookKara."
+        />
+        <meta
+          name="twitter:image"
+          content="https://bookkara.com/bookkara-logo.png?v=20260723"
+        />
+
+        <link rel="icon" href="/bookkara-logo.png?v=20260723" sizes="32x32" type="image/png" />
+        <link rel="icon" href="/bookkara-logo.png?v=20260723" sizes="192x192" type="image/png" />
+        <link rel="apple-touch-icon" href="/bookkara-logo.png?v=20260723" />
+      </head>
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <ServiceWorkerCleanup />
         <GoogleAuthProvider>
