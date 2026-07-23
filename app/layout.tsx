@@ -25,6 +25,28 @@ export const metadata: Metadata = {
     shortcut: "/bookkara-logo.svg",
     apple: "/bookkara-logo.svg",
   },
+  openGraph: {
+    title: "BookKara — Smart Bus Ticket Booking",
+    description:
+      "Discover buses, compare schedules, and book seats in minutes with BookKara.",
+    siteName: "BookKara",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 1200,
+        alt: "BookKara — Smart Bus Ticket Booking",
+      },
+    ],
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "BookKara — Smart Bus Ticket Booking",
+    description:
+      "Discover buses, compare schedules, and book seats in minutes with BookKara.",
+    images: ["/opengraph-image"],
+  },
 };
 
 export default function RootLayout({
