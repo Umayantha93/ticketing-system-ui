@@ -11,25 +11,6 @@ import { format } from 'date-fns';
 import { tripApi } from '@/lib/api';
 import type { DestinationLocation } from '@/types';
 
-const FALLBACK_LOCATIONS: DestinationLocation[] = [
-  {
-    id: 1,
-    district_code: 'KAN',
-    name_en: 'Kandy',
-    name_si: 'මහනුවර',
-    name_ta: 'கண்டி',
-    aliases: [],
-  },
-  {
-    id: 2,
-    district_code: 'COL',
-    name_en: 'Colombo',
-    name_si: 'කොළඹ',
-    name_ta: 'கொழும்பு',
-    aliases: ['Pettah Bus Stand'],
-  },
-];
-
 const schema = z.object({
   origin: z.string().min(1, 'Select origin from the list'),
   destination: z.string().min(1, 'Select destination from the list'),
@@ -59,7 +40,9 @@ export default function SearchForm({ large, defaultValues }: SearchFormProps) {
   const defaultDestination = defaultValues?.destination ?? 'Colombo';
   const defaultDate = defaultValues?.date ?? today;
 
-  const [locations, setLocations] = useState<DestinationLocation[]>(FALLBACK_LOCATIONS);
+  const [locations, setLocations] = useState<DestinationLocation[]>([]);
+  const [locationsLoading, setLocationsLoading] = useState(true);
+  const [locationsError, setLocationsError] = useState(false);
   const [originQuery, setOriginQuery] = useState(defaultOrigin);
   const [destinationQuery, setDestinationQuery] = useState(defaultDestination);
   const [activeField, setActiveField] = useState<'origin' | 'destination' | null>(null);
@@ -91,13 +74,18 @@ export default function SearchForm({ large, defaultValues }: SearchFormProps) {
   const destination = useWatch({ control, name: 'destination' });
 
   useEffect(() => {
+    setLocationsLoading(true);
+    setLocationsError(false);
     tripApi
       .getLocations()
       .then((response) => {
-        setLocations(response.data.locations.length ? response.data.locations : FALLBACK_LOCATIONS);
+        setLocations(response.data.locations);
       })
       .catch(() => {
-        setLocations(FALLBACK_LOCATIONS);
+        setLocationsError(true);
+      })
+      .finally(() => {
+        setLocationsLoading(false);
       });
   }, []);
 
@@ -122,7 +110,7 @@ export default function SearchForm({ large, defaultValues }: SearchFormProps) {
   const filterLocations = useCallback((query: string) => {
     const normalized = normalizeSearchQuery(query);
     if (!normalized) {
-      return locations;
+      return locations.sort((a, b) => a.name_en.localeCompare(b.name_en));
     }
 
     return locations.filter((location) => {
@@ -135,7 +123,7 @@ export default function SearchForm({ large, defaultValues }: SearchFormProps) {
       ];
 
       return targets.some((target) => target.toLowerCase().includes(normalized));
-    });
+    }).sort((a, b) => a.name_en.localeCompare(b.name_en));
   }, [locations]);
 
   const originResults = useMemo(() => filterLocations(originQuery), [originQuery, filterLocations]);
@@ -276,7 +264,7 @@ export default function SearchForm({ large, defaultValues }: SearchFormProps) {
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className={`relative z-40 overflow-x-hidden overflow-y-visible bg-white rounded-2xl shadow-lg border border-border p-5 ${large ? 'p-6' : ''}`}
+      className={`relative z-40 overflow-visible bg-white rounded-2xl shadow-lg border border-border p-5 ${large ? 'p-6' : ''}`}
       ref={rootRef}
     >
       <div className={`grid gap-4 ${large ? 'sm:grid-cols-12' : 'sm:grid-cols-3'}`}>
@@ -319,7 +307,13 @@ export default function SearchForm({ large, defaultValues }: SearchFormProps) {
             {activeField === 'origin' ? (
               <div className="absolute top-[calc(100%+8px)] left-0 right-0 z-[80] overflow-hidden rounded-xl border border-white/20 bg-[#090d16] shadow-2xl">
                 <div className="max-h-72 overflow-y-auto" ref={originListRef}>
-                  {originResults.map((location, index) => (
+                  {locationsLoading ? (
+                    <div className="px-3.5 py-3 text-sm text-slate-300">Loading destinations...</div>
+                  ) : locationsError ? (
+                    <div className="px-3.5 py-3 text-sm text-red-400">Failed to load destinations. Please check your connection.</div>
+                  ) : originResults.length === 0 ? (
+                    <div className="px-3.5 py-3 text-sm text-slate-300">No matches found</div>
+                  ) : originResults.map((location, index) => (
                     <button
                       key={`origin-${location.id}`}
                       type="button"
@@ -333,9 +327,6 @@ export default function SearchForm({ large, defaultValues }: SearchFormProps) {
                       <div className="text-sm text-slate-300">{location.name_si} / {location.name_ta}</div>
                     </button>
                   ))}
-                  {originResults.length === 0 ? (
-                    <div className="px-3.5 py-3 text-sm text-slate-300">No matches found</div>
-                  ) : null}
                 </div>
               </div>
             ) : null}
@@ -391,7 +382,13 @@ export default function SearchForm({ large, defaultValues }: SearchFormProps) {
               {activeField === 'destination' ? (
                 <div className="absolute top-[calc(100%+8px)] left-0 right-0 z-[80] overflow-hidden rounded-xl border border-white/20 bg-[#090d16] shadow-2xl">
                   <div className="max-h-72 overflow-y-auto" ref={destinationListRef}>
-                    {destinationResults.map((location, index) => (
+                    {locationsLoading ? (
+                      <div className="px-3.5 py-3 text-sm text-slate-300">Loading destinations...</div>
+                    ) : locationsError ? (
+                      <div className="px-3.5 py-3 text-sm text-red-400">Failed to load destinations. Please check your connection.</div>
+                    ) : destinationResults.length === 0 ? (
+                      <div className="px-3.5 py-3 text-sm text-slate-300">No matches found</div>
+                    ) : destinationResults.map((location, index) => (
                       <button
                         key={`destination-${location.id}`}
                         type="button"
@@ -405,9 +402,6 @@ export default function SearchForm({ large, defaultValues }: SearchFormProps) {
                         <div className="text-sm text-slate-300">{location.name_si} / {location.name_ta}</div>
                       </button>
                     ))}
-                    {destinationResults.length === 0 ? (
-                      <div className="px-3.5 py-3 text-sm text-slate-300">No matches found</div>
-                    ) : null}
                   </div>
                 </div>
               ) : null}
