@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import ReCAPTCHA from 'react-google-recaptcha';
 import { Mail, Phone, Send } from 'lucide-react';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
@@ -24,13 +23,9 @@ const schema = z.object({
 type ContactFormValues = z.infer<typeof schema>;
 
 export default function ContactPage() {
-  const siteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
-
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
-  const [captchaKey, setCaptchaKey] = useState(0);
 
   const {
     register,
@@ -52,12 +47,6 @@ export default function ContactPage() {
     setSubmitSuccess(null);
     setSubmitError(null);
 
-    const token = captchaToken;
-    if (!token) {
-      setSubmitError('Please complete reCAPTCHA verification.');
-      return;
-    }
-
     setIsSubmitting(true);
     try {
       const response = await fetch('/api/contact', {
@@ -65,10 +54,7 @@ export default function ContactPage() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          ...values,
-          recaptchaToken: token,
-        }),
+        body: JSON.stringify(values),
       });
 
       const data = (await response.json()) as { message?: string };
@@ -79,8 +65,6 @@ export default function ContactPage() {
 
       setSubmitSuccess('Your message has been sent. We will contact you soon.');
       reset();
-      setCaptchaToken(null);
-      setCaptchaKey((prev) => prev + 1);
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Failed to send message.';
       setSubmitError(message);
@@ -130,7 +114,7 @@ export default function ContactPage() {
             <div className="lg:col-span-3 bg-white rounded-3xl border border-border shadow-sm p-6 sm:p-8">
               <h2 className="text-xl sm:text-2xl font-bold text-foreground">Send a Message</h2>
               <p className="text-sm text-muted mt-1 mb-6">
-                Fill out the form below and complete reCAPTCHA before sending.
+                Fill out the form below and send us your message.
               </p>
 
               <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
@@ -215,20 +199,6 @@ export default function ContactPage() {
                   )}
                 </div>
 
-                <div>
-                  {siteKey ? (
-                    <ReCAPTCHA
-                      key={captchaKey}
-                      sitekey={siteKey}
-                      onChange={(token) => setCaptchaToken(token)}
-                    />
-                  ) : (
-                    <p className="text-xs text-amber-600 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-                      reCAPTCHA is not configured yet. Set NEXT_PUBLIC_RECAPTCHA_SITE_KEY to enable it.
-                    </p>
-                  )}
-                </div>
-
                 {submitError && (
                   <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
                     {submitError}
@@ -244,7 +214,6 @@ export default function ContactPage() {
                 <Button
                   type="submit"
                   loading={isSubmitting}
-                  disabled={!siteKey}
                   className="w-full sm:w-auto"
                 >
                   <Send className="h-4 w-4" />

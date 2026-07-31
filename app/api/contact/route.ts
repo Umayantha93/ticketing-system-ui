@@ -13,13 +13,6 @@ const requestSchema = z.object({
     .min(8)
     .regex(/^[+\d\s()-]+$/),
   message: z.string().min(10),
-  recaptchaToken: z.string().min(1),
-});
-
-const recaptchaResponseSchema = z.object({
-  success: z.boolean(),
-  score: z.number().optional(),
-  'error-codes': z.array(z.string()).optional(),
 });
 
 export async function POST(request: Request) {
@@ -29,36 +22,6 @@ export async function POST(request: Request) {
 
     if (!parsed.success) {
       return NextResponse.json({ message: 'Invalid contact form data.' }, { status: 400 });
-    }
-
-    const recaptchaSecret = process.env.RECAPTCHA_SECRET_KEY;
-    if (!recaptchaSecret) {
-      return NextResponse.json(
-        { message: 'reCAPTCHA is not configured on the server.' },
-        { status: 500 }
-      );
-    }
-
-    const verifyResponse = await fetch('https://www.google.com/recaptcha/api/siteverify', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-      body: new URLSearchParams({
-        secret: recaptchaSecret,
-        response: parsed.data.recaptchaToken,
-      }),
-      cache: 'no-store',
-    });
-
-    const verifyJson = await verifyResponse.json();
-    const verifyParsed = recaptchaResponseSchema.safeParse(verifyJson);
-
-    if (!verifyParsed.success || !verifyParsed.data.success) {
-      return NextResponse.json(
-        { message: 'reCAPTCHA verification failed. Please try again.' },
-        { status: 400 }
-      );
     }
 
     const smtpHost = process.env.SMTP_HOST;
