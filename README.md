@@ -18,16 +18,13 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 ## Contact Form Setup
 
-The contact page uses Google reCAPTCHA and server-side email delivery.
+The contact page uses server-side email delivery.
 
 1. Copy `.env.example` to `.env.local`.
-2. Add your Google reCAPTCHA v2 site key and secret.
-3. Add your SMTP credentials and recipient email.
+2. Add your SMTP credentials and recipient email.
 
 Required variables:
 
-- `NEXT_PUBLIC_RECAPTCHA_SITE_KEY`
-- `RECAPTCHA_SECRET_KEY`
 - `SMTP_HOST`
 - `SMTP_PORT`
 - `SMTP_USER`
