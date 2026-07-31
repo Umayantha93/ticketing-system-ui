@@ -57,6 +57,15 @@ export default function Navbar() {
             >
               Search Trips
             </Link>
+            <Link
+              href="/contact"
+              className={cn(
+                'text-sm font-medium transition-colors',
+                pathname.startsWith('/contact') ? 'text-secondary' : 'text-white/80 hover:text-white'
+              )}
+            >
+              Contact
+            </Link>
           </div>
 
           {/* Right side */}
@@ -162,6 +171,13 @@ export default function Navbar() {
               className="text-white/90 hover:text-white px-3 py-2 rounded-lg hover:bg-white/10 text-sm font-medium"
             >
               Search Trips
+            </Link>
+            <Link
+              href="/contact"
+              onClick={() => setMenuOpen(false)}
+              className="text-white/90 hover:text-white px-3 py-2 rounded-lg hover:bg-white/10 text-sm font-medium"
+            >
+              Contact
             </Link>
             {isAuthenticated ? (
               <>

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Phone, Mail, MapPin } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import BrandLogo from '@/components/layout/BrandLogo';
 
 export default function Footer() {
@@ -25,6 +25,7 @@ export default function Footer() {
               {[
                 { href: '/', label: 'Home' },
                 { href: '/trips', label: 'Search Trips' },
+                { href: '/contact', label: 'Contact' },
                 { href: '/login', label: 'Sign In' },
                 { href: '/register', label: 'Register' },
               ].map(({ href, label }) => (
@@ -40,25 +41,29 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Contact */}
+          {/* Payments */}
           <div>
             <h3 className="font-semibold text-sm uppercase tracking-wider text-secondary mb-4">
-              Contact
+              Payment Methods
             </h3>
-            <ul className="space-y-3">
-              <li className="flex items-start gap-2.5 text-sm text-white/70">
-                <MapPin className="h-4 w-4 mt-0.5 shrink-0 text-secondary" />
-                No. 45, Kandy Road, Colombo 10, Sri Lanka
-              </li>
-              <li className="flex items-center gap-2.5 text-sm text-white/70">
-                <Phone className="h-4 w-4 shrink-0 text-secondary" />
-                +94 11 234 5678
-              </li>
-              <li className="flex items-center gap-2.5 text-sm text-white/70">
-                <Mail className="h-4 w-4 shrink-0 text-secondary" />
-                support@bookkara.lk
-              </li>
-            </ul>
+            <p className="text-white/70 text-sm mb-4">
+              Fast and secure checkout with leading card providers.
+            </p>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-center">
+                <span className="text-[11px] font-black tracking-[0.18em] text-white">VISA</span>
+              </div>
+              <div className="rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-center">
+                <span className="text-[11px] font-semibold tracking-wide text-white">mastercard</span>
+              </div>
+              <div className="rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-center">
+                <span className="text-[11px] font-semibold tracking-wide text-white">AMEX</span>
+              </div>
+              <div className="rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 flex items-center justify-center gap-1.5">
+                <ShieldCheck className="h-3.5 w-3.5 text-secondary" />
+                <span className="text-[11px] font-semibold tracking-wide text-white">3D Secure</span>
+              </div>
+            </div>
           </div>
         </div>
 
