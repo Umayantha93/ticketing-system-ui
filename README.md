@@ -1,52 +1,82 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BookKara UI (`ticketing-system-ui`)
 
-## Getting Started
+Next.js frontend for **BookKara** / **Bookකරා** — Sri Lanka bus ticket booking. Talks to the Laravel API in sibling package `ticketing-system`.
 
-First, run the development server:
+## Stack
+
+| Layer | Choice |
+|--------|--------|
+| Framework | Next.js 16 (App Router) |
+| UI | React 19 + TypeScript |
+| Styling | Tailwind CSS v4 + CSS design tokens |
+| HTTP | Axios (`lib/api.ts`) |
+| Forms | react-hook-form + zod |
+| Auth UI | localStorage token + optional Google OAuth |
+| Charts | recharts (owner/admin dashboards) |
+
+## Roles & surfaces
+
+| Role | Routes |
+|------|--------|
+| Passenger | `/`, `/trips`, `/trips/[id]`, `/my-bookings`, `/ticket`, `/contact` |
+| Bus owner | `/owner/*` (dashboard, bookings, buses, schedules) |
+| Admin | `/admin/*` (dashboard, ledger, owners, buses) |
+
+Guards are **client-side** in owner/admin layouts (no `middleware.ts`).
+
+## Booking UX
+
+1. Search on home → `/trips?origin&destination&date`
+2. Open trip → seat map + onboarding location
+3. Proceed to pay → mock card form (validated in UI only)
+4. `bookingApi.create` → confirmation → `/my-bookings` / `/ticket?id=`
+
+Customer online price = base × **1.26** (20% + 6%). Max selectable seats = **70%** of capacity.
+
+## Quick start
+
+```bash
+cp .env.example .env.local
+# Set NEXT_PUBLIC_API_URL=http://localhost:8000/api
+# Optional: NEXT_PUBLIC_GOOGLE_CLIENT_ID, SMTP_* for contact form
+npm install
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+Ensure the Laravel API is running and migrated/seeded.
+
+### Scripts
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run build
+npm run lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Project layout
 
-## Contact Form Setup
+```
+app/                 App Router pages + /api/contact
+components/          booking, trips, dashboard, layout, ui
+context/             AuthContext
+lib/api.ts           Axios client (all Laravel calls)
+lib/utils.ts         Pricing, seats, cn(), formatting
+types/index.ts       Domain TypeScript models
+docs/                Architecture, booking flow, design
+```
 
-The contact page uses server-side email delivery.
+## Documentation
 
-1. Copy `.env.example` to `.env.local`.
-2. Add your SMTP credentials and recipient email.
+- [Architecture](docs/ARCHITECTURE.md)
+- [Booking flow](docs/BOOKING-FLOW.md)
+- [Design tokens](docs/DESIGN.md)
+- [AGENTS.md](AGENTS.md) — AI agent guidance (includes Next.js 16 notes)
 
-Required variables:
+## Contact form
 
-- `SMTP_HOST`
-- `SMTP_PORT`
-- `SMTP_USER`
-- `SMTP_PASS`
-- `SMTP_FROM`
+`POST /api/contact` (Next route) uses nodemailer. Configure:
+
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`
 - `CONTACT_RECEIVER_EMAIL`
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.

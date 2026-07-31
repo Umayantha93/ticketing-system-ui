@@ -1,0 +1,15 @@
+---
+description: React and Next.js App Router patterns for this UI
+globs: app/**/*.{ts,tsx},components/**/*.{ts,tsx},context/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# React / Next patterns
+
+- Default to `'use client'` pages with effect-based fetching unless migrating deliberately to RSC.
+- Use `@/` imports; colocate page UI with shared components under `components/`.
+- Auth and role gates: `AuthContext` + layout redirects — there is no `middleware.ts`.
+- Guard owner routes for `bus_owner` and admin for `admin` only.
+- Prefer `react-hook-form` + zod for forms; `sonner` for toasts.
+- When using `useSearchParams`, wrap with `Suspense` like existing trip/login/ticket pages.
+- Clean up async effects with an `active` / `mounted` flag.

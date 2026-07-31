@@ -1,0 +1,15 @@
+---
+description: BookKara Next.js UI — project overview for agents
+alwaysApply: true
+---
+
+# BookKara UI overview
+
+This package is the **Next.js 16 / React 19** frontend for BookKara bus ticket booking. Backend: sibling `ticketing-system` (Laravel `/api`).
+
+- Roles: `passenger`, `bus_owner`, `admin`.
+- API access only via `lib/api.ts` (except Next `/api/contact`).
+- Read `AGENTS.md` (includes Next.js 16 warning) and `docs/` before large changes.
+- Consult `node_modules/next/dist/docs/` for Next APIs — do not assume older Next behavior.
+
+Brand: BookKara / Bookකරා. Keep fee math (20% + 6%) aligned with the API.

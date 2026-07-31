@@ -1,0 +1,14 @@
+---
+description: BookKara visual design and Tailwind token usage
+globs: app/**/*.{tsx,css},components/**/*.{tsx,css}
+alwaysApply: false
+---
+
+# UI / design rules
+
+- Use CSS variables from `app/globals.css` (primary navy, secondary orange, accent green).
+- Fonts: Manrope + Space Grotesk — do not swap to Inter/Geist/system defaults.
+- Prefer existing `Button`, `Input`, `Card`, `Badge` primitives.
+- Public booking pages: avoid dashboard clutter; keep search → seats → pay focused.
+- Owner/admin: match existing sidebar layouts rather than inventing a new shell.
+- Use `cn()` for conditional classes; lucide icons for iconography.
