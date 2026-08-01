@@ -8,11 +8,12 @@ import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import SeatMap from '@/components/booking/SeatMap';
 import SeatLegend from '@/components/booking/SeatLegend';
+import SeatGenderModal from '@/components/booking/SeatGenderModal';
 import BookingSummary from '@/components/booking/BookingSummary';
 import PayHereCheckout from '@/components/booking/PayHereCheckout';
 import { tripApi, bookingApi } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
-import type { PayHereCheckoutFields, Trip, TripSeat } from '@/types';
+import type { PassengerGender, PayHereCheckoutFields, Trip, TripSeat } from '@/types';
 import {
   formatDate,
   formatTime,
@@ -20,6 +21,7 @@ import {
   calculateOnlinePrice,
   getRemainingBookableSeats,
   parsePrice,
+  MAX_ONLINE_BOOKABLE_SEATS,
 } from '@/lib/utils';
 import {
   ArrowLeft,
@@ -69,6 +71,8 @@ export default function TripDetailPage() {
   const [trip, setTrip] = useState<Trip | null>(null);
   const [pageState, setPageState] = useState<PageState>('loading');
   const [selectedSeats, setSelectedSeats] = useState<TripSeat[]>([]);
+  const [selectedGenders, setSelectedGenders] = useState<Record<number, PassengerGender>>({});
+  const [genderModalSeat, setGenderModalSeat] = useState<TripSeat | null>(null);
   const [onboardingLocation, setOnboardingLocation] = useState('');
 
   useEffect(() => {
@@ -107,12 +111,28 @@ export default function TripDetailPage() {
     return boardingSuggestions.filter((area) => area.toLowerCase().includes(query)).slice(0, 6);
   }, [boardingSuggestions, onboardingLocation]);
 
-  const toggleSeat = (seat: TripSeat) => {
+  const handleSeatClick = (seat: TripSeat) => {
+    const alreadySelected = selectedSeats.some((s) => s.id === seat.id);
+    if (alreadySelected) {
+      setSelectedSeats((prev) => prev.filter((s) => s.id !== seat.id));
+      setSelectedGenders((prev) => {
+        const next = { ...prev };
+        delete next[seat.id];
+        return next;
+      });
+      return;
+    }
+    setGenderModalSeat(seat);
+  };
+
+  const confirmSeatGender = (gender: PassengerGender) => {
+    if (!genderModalSeat) return;
+    const seat = genderModalSeat;
     setSelectedSeats((prev) =>
-      prev.find((s) => s.id === seat.id)
-        ? prev.filter((s) => s.id !== seat.id)
-        : [...prev, seat]
+      prev.some((s) => s.id === seat.id) ? prev : [...prev, seat]
     );
+    setSelectedGenders((prev) => ({ ...prev, [seat.id]: gender }));
+    setGenderModalSeat(null);
   };
 
   const handleCheckout = () => {
@@ -123,6 +143,15 @@ export default function TripDetailPage() {
     }
     if (user?.role !== 'passenger') {
       toast.error('Only passengers can book tickets.');
+      return;
+    }
+    if (selectedSeats.length === 0) {
+      toast.error('Please select at least one seat.');
+      return;
+    }
+    const missingGender = selectedSeats.some((s) => !selectedGenders[s.id]);
+    if (missingGender) {
+      toast.error('Please choose Male or Female for each selected seat.');
       return;
     }
     if (!onboardingLocation.trim()) {
@@ -139,7 +168,10 @@ export default function TripDetailPage() {
 
     const res = await bookingApi.create({
       trip_id: trip.id,
-      seat_ids: selectedSeats.map((s) => s.id),
+      seats: selectedSeats.map((s) => ({
+        seat_id: s.id,
+        gender: selectedGenders[s.id],
+      })),
       onboarding_location: onboardingLocation.trim(),
     });
 
@@ -184,6 +216,7 @@ export default function TripDetailPage() {
   const basePrice = parsePrice(resolvedSchedule.price);
   const onlinePrice = calculateOnlinePrice(basePrice);
   const totalAmount = Math.round(onlinePrice * selectedSeats.length * 100) / 100;
+  const fullyBooked = remaining === 0;
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -261,8 +294,10 @@ export default function TripDetailPage() {
                 </div>
                 <div className="flex items-center gap-1.5 text-sm bg-slate-50 rounded-xl px-3 py-2">
                   <Users className="h-4 w-4 text-primary/60" />
-                  <Badge variant={remaining === 0 ? 'danger' : remaining <= 3 ? 'warning' : 'success'}>
-                    {remaining === 0 ? 'Fully Booked' : `${remaining} seats available`}
+                  <Badge variant={fullyBooked ? 'danger' : remaining <= 3 ? 'warning' : 'success'}>
+                    {fullyBooked
+                      ? 'Fully Booked'
+                      : `${remaining} of ${MAX_ONLINE_BOOKABLE_SEATS} online seats left`}
                   </Badge>
                 </div>
               </div>
@@ -284,14 +319,19 @@ export default function TripDetailPage() {
             <div className="lg:col-span-2">
               <Card>
                 <CardBody className="flex flex-col items-center gap-6">
-                  <div className="w-full flex items-center justify-between">
+                  <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <h2 className="font-bold text-foreground text-lg">
                       Select Your Seat(s)
                     </h2>
                     <span className="text-xs text-muted">
-                      Layout: {resolvedBus.layout_type} · {resolvedBus.total_seats} total seats · {resolvedBus.last_row_seats ?? 'N/A'} in last row
+                      Layout: {resolvedBus.layout_type} · {resolvedBus.total_seats} total seats ·
+                      max {MAX_ONLINE_BOOKABLE_SEATS} online
                     </span>
                   </div>
+
+                  <p className="w-full max-w-sm text-xs text-muted text-center -mt-2">
+                    Tap a seat to choose Male or Female for that seat.
+                  </p>
 
                   <SeatMap
                     seats={seats}
@@ -299,7 +339,8 @@ export default function TripDetailPage() {
                     layoutType={resolvedBus.layout_type}
                     lastRowSeats={resolvedBus.last_row_seats}
                     selectedIds={selectedSeats.map((s) => s.id)}
-                    onToggle={toggleSeat}
+                    selectedGenders={selectedGenders}
+                    onToggle={handleSeatClick}
                   />
 
                   <SeatLegend />
@@ -367,6 +408,14 @@ export default function TripDetailPage() {
       </main>
 
       <Footer />
+
+      {genderModalSeat && (
+        <SeatGenderModal
+          seat={genderModalSeat}
+          onSelect={confirmSeatGender}
+          onClose={() => setGenderModalSeat(null)}
+        />
+      )}
     </div>
   );
 }

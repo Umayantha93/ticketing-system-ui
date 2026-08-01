@@ -52,12 +52,15 @@ export interface DestinationLocation {
 }
 
 export type SeatStatus = 'available' | 'reserved' | 'booked';
+export type PassengerGender = 'male' | 'female';
 
 export interface TripSeat {
   id: number;
   trip_id: number;
   seat_number: string;
   status: SeatStatus;
+  /** Set when reserved/booked so others can see male/female coloring */
+  passenger_gender?: PassengerGender | null;
 }
 
 export type TripStatus = 'scheduled' | 'completed' | 'cancelled';
@@ -210,7 +213,7 @@ export interface SearchParams {
 
 export interface BookingRequest {
   trip_id: number;
-  seat_ids: number[];
+  seats: Array<{ seat_id: number; gender: PassengerGender }>;
   onboarding_location: string;
 }
 

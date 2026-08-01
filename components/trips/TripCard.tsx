@@ -22,7 +22,7 @@ export default function TripCard({ trip }: TripCardProps) {
   if (!schedule || !bus) return null;
 
   const seats = trip.seats ?? [];
-  const maxBookable = calculateMaxBookableSeats(bus.total_seats);
+  const maxBookable = calculateMaxBookableSeats();
   const booked = getBookedSeatsCount(seats);
   const available = Math.max(0, maxBookable - booked);
   const onlinePrice = calculateOnlinePrice(parsePrice(schedule.price));
@@ -37,7 +37,7 @@ export default function TripCard({ trip }: TripCardProps) {
 
   const statusLabel =
     available === 0
-      ? 'Full'
+      ? 'Fully Booked'
       : available <= 3
       ? `${available} left!`
       : `${available} available`;

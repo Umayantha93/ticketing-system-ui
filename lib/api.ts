@@ -84,8 +84,11 @@ export const tripApi = {
 // ─── Bookings ────────────────────────────────────────────────────────────────
 
 export const bookingApi = {
-  /** Reserve seats and return PayHere checkout fields (does not confirm payment). */
-  create: (data: { trip_id: number; seat_ids: number[]; onboarding_location?: string }) =>
+  create: (data: {
+    trip_id: number;
+    seats: Array<{ seat_id: number; gender: 'male' | 'female' }>;
+    onboarding_location?: string;
+  }) =>
     api.post<{
       message: string;
       booking: {
