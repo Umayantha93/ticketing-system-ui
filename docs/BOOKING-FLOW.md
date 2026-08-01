@@ -1,49 +1,43 @@
-# Passenger booking flow
+# Passenger booking flow (PayHere)
 
 ## Steps
 
 ```
 Home SearchForm
-      │  destinations from tripApi.getLocations()
+      │
       ▼
 /trips?origin&destination&date
-      │  tripApi.search(...)
+      │
       ▼
-TripCard → /trips/[id]
-      │  tripApi.get(id) → seats
-      │  pageState: 'select'
-      │  SeatMap + onboarding location + BookingSummary
+/trips/[id]  seat map + onboarding
+      │  Proceed to Pay
       ▼
-Proceed to Pay (auth + passenger + onboarding required)
-      │  pageState: 'payment'
-      │  PaymentForm (zod card UI only — not sent to API)
+PayHereCheckout
+      │  POST /api/bookings → reserved seats + checkout hash
+      │  HTML form POST → PayHere sandbox/live
       ▼
-bookingApi.create({ trip_id, seat_ids, onboarding_location })
-      │  pageState: 'confirmed'
-      ▼
-My Bookings → /ticket?id={bookingId}
-               ticketApi.getTicket / resend
+PayHere gateway (card / wallet)
+      │
+      ├─ notify_url (Laravel) → confirm paid + emails
+      ├─ /payment/return?order_id=… → poll until paid
+      └─ /payment/cancel?order_id=… → release reservation
 ```
 
-## Pricing display
+## Pricing
 
-Defined in `lib/utils.ts`:
+Defined in `lib/utils.ts` (must match API):
 
-- `SERVICE_CHARGE_RATE = 0.20`
-- `OTHER_CHARGE_RATE = 0.06`
-- Online total = base × (1 + 0.20 + 0.06) = **base × 1.26**
-- Currency formatting: LKR / `si-LK` via `formatCurrency`
+- Service 20% + other 6% → customer total **base × 1.26**
+- Currency: LKR
 
-Must stay aligned with Laravel fee constants.
+## Seat rules
 
-## Seat rules (UI)
+- Layouts: `1x2`, `2x2`, `1x3`, `2x3`
+- Max selectable: **70%** of capacity (UI)
+- During checkout seats are **reserved**; after PayHere success they become **booked**
 
-- Layouts: `1x2`, `2x2`, `1x3`, `2x3` (+ last row seats from bus).
-- Max selectable: `calculateMaxBookableSeats` → **70%** of total seats.
-- Status colors via `SeatLegend` / `SeatMap`.
+## Notes
 
-## What is not in the flow
-
-- No separate passenger-details form (uses logged-in user).
-- No real payment gateway — card form is a UX gate before `POST /bookings`.
-- Confirmation may show a **client-generated** reference; use `/ticket` for API `ticket_reference`.
+- Card data is entered on PayHere — not in BookKara UI.
+- Confirmation uses API `ticket_reference` on the return page.
+- Local IPN requires a public tunnel for `PAYHERE_NOTIFY_URL` (see backend `docs/PAYHERE.md`).

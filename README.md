@@ -28,8 +28,8 @@ Guards are **client-side** in owner/admin layouts (no `middleware.ts`).
 
 1. Search on home → `/trips?origin&destination&date`
 2. Open trip → seat map + onboarding location
-3. Proceed to pay → mock card form (validated in UI only)
-4. `bookingApi.create` → confirmation → `/my-bookings` / `/ticket?id=`
+3. Proceed to pay → **PayHere Checkout** (server hash; redirect IPG)
+4. PayHere success → `/payment/return` polls status → ticket / my bookings
 
 Customer online price = base × **1.26** (20% + 6%). Max selectable seats = **70%** of capacity.
 

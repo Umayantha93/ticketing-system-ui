@@ -2,7 +2,7 @@ export default function SeatLegend() {
   const items = [
     { color: 'bg-accent/10 border-accent', label: 'Available' },
     { color: 'bg-primary border-primary', label: 'Selected' },
-    { color: 'bg-slate-100 border-slate-300', label: 'Booked' },
+    { color: 'bg-slate-100 border-slate-300', label: 'Booked / Reserved' },
     { color: 'bg-amber-50 border-amber-300', label: '70% Limit' },
   ];
 
