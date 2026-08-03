@@ -8,11 +8,12 @@ import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import SeatMap from '@/components/booking/SeatMap';
 import SeatLegend from '@/components/booking/SeatLegend';
+import SeatGenderModal from '@/components/booking/SeatGenderModal';
 import BookingSummary from '@/components/booking/BookingSummary';
-import PaymentForm from '@/components/booking/PaymentForm';
+import PayHereCheckout from '@/components/booking/PayHereCheckout';
 import { tripApi, bookingApi } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
-import type { Trip, TripSeat } from '@/types';
+import type { PassengerGender, PayHereCheckoutFields, Trip, TripSeat } from '@/types';
 import {
   formatDate,
   formatTime,
@@ -20,6 +21,7 @@ import {
   calculateOnlinePrice,
   getRemainingBookableSeats,
   parsePrice,
+  MAX_ONLINE_BOOKABLE_SEATS,
 } from '@/lib/utils';
 import {
   ArrowLeft,
@@ -29,13 +31,12 @@ import {
   Calendar,
   Users,
   Loader2,
-  CheckCircle,
 } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import { Card, CardBody } from '@/components/ui/Card';
 import Badge from '@/components/ui/Badge';
 
-type PageState = 'loading' | 'error' | 'select' | 'payment' | 'confirmed';
+type PageState = 'loading' | 'error' | 'select' | 'payment';
 
 const cityBoardingAreas: Record<string, string[]> = {
   Kandy: [
@@ -70,8 +71,9 @@ export default function TripDetailPage() {
   const [trip, setTrip] = useState<Trip | null>(null);
   const [pageState, setPageState] = useState<PageState>('loading');
   const [selectedSeats, setSelectedSeats] = useState<TripSeat[]>([]);
+  const [selectedGenders, setSelectedGenders] = useState<Record<number, PassengerGender>>({});
+  const [genderModalSeat, setGenderModalSeat] = useState<TripSeat | null>(null);
   const [onboardingLocation, setOnboardingLocation] = useState('');
-  const [bookingRef, setBookingRef] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -109,12 +111,28 @@ export default function TripDetailPage() {
     return boardingSuggestions.filter((area) => area.toLowerCase().includes(query)).slice(0, 6);
   }, [boardingSuggestions, onboardingLocation]);
 
-  const toggleSeat = (seat: TripSeat) => {
+  const handleSeatClick = (seat: TripSeat) => {
+    const alreadySelected = selectedSeats.some((s) => s.id === seat.id);
+    if (alreadySelected) {
+      setSelectedSeats((prev) => prev.filter((s) => s.id !== seat.id));
+      setSelectedGenders((prev) => {
+        const next = { ...prev };
+        delete next[seat.id];
+        return next;
+      });
+      return;
+    }
+    setGenderModalSeat(seat);
+  };
+
+  const confirmSeatGender = (gender: PassengerGender) => {
+    if (!genderModalSeat) return;
+    const seat = genderModalSeat;
     setSelectedSeats((prev) =>
-      prev.find((s) => s.id === seat.id)
-        ? prev.filter((s) => s.id !== seat.id)
-        : [...prev, seat]
+      prev.some((s) => s.id === seat.id) ? prev : [...prev, seat]
     );
+    setSelectedGenders((prev) => ({ ...prev, [seat.id]: gender }));
+    setGenderModalSeat(null);
   };
 
   const handleCheckout = () => {
@@ -127,6 +145,15 @@ export default function TripDetailPage() {
       toast.error('Only passengers can book tickets.');
       return;
     }
+    if (selectedSeats.length === 0) {
+      toast.error('Please select at least one seat.');
+      return;
+    }
+    const missingGender = selectedSeats.some((s) => !selectedGenders[s.id]);
+    if (missingGender) {
+      toast.error('Please choose Male or Female for each selected seat.');
+      return;
+    }
     if (!onboardingLocation.trim()) {
       toast.error('Please enter your onboarding location.');
       return;
@@ -134,17 +161,21 @@ export default function TripDetailPage() {
     setPageState('payment');
   };
 
-  const handlePay = async () => {
-    if (!trip) return;
-    await bookingApi.create({
+  const startPayHereCheckout = async (): Promise<PayHereCheckoutFields> => {
+    if (!trip) {
+      throw new Error('Trip not loaded');
+    }
+
+    const res = await bookingApi.create({
       trip_id: trip.id,
-      seat_ids: selectedSeats.map((s) => s.id),
+      seats: selectedSeats.map((s) => ({
+        seat_id: s.id,
+        gender: selectedGenders[s.id],
+      })),
       onboarding_location: onboardingLocation.trim(),
     });
-    // Generate a local reference for display (real ref comes from backend)
-    setBookingRef(`TKT-${Date.now().toString(36).toUpperCase()}`);
-    setPageState('confirmed');
-    toast.success('Booking confirmed! 🎉');
+
+    return res.data.payhere;
   };
 
   if (pageState === 'loading') {
@@ -178,75 +209,6 @@ export default function TripDetailPage() {
     );
   }
 
-  // Confirmed state
-  if (pageState === 'confirmed') {
-    return (
-      <div className="min-h-screen flex flex-col">
-        <Navbar />
-        <div className="flex-1 flex items-center justify-center px-4">
-          <div className="max-w-md w-full bg-white rounded-3xl border border-border shadow-xl p-8 text-center">
-            <div className="w-20 h-20 bg-accent/10 rounded-full flex items-center justify-center mx-auto mb-5">
-              <CheckCircle className="h-10 w-10 text-accent" />
-            </div>
-            <h2 className="text-2xl font-bold text-foreground mb-2">
-              Booking Confirmed!
-            </h2>
-            <p className="text-muted text-sm mb-6">
-              Your seats have been reserved. Show this reference at the bus.
-            </p>
-            <div className="bg-slate-50 rounded-2xl border border-border p-5 mb-6">
-              <div className="text-xs text-muted mb-1">Booking Reference</div>
-              <div className="font-mono text-xl font-bold text-primary tracking-widest">
-                {bookingRef}
-              </div>
-            </div>
-            <div className="space-y-2 text-sm text-left mb-6">
-              <div className="flex justify-between">
-                <span className="text-muted">Route</span>
-                <span className="font-medium">
-                  {trip.schedule?.origin} → {trip.schedule?.destination}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted">Date</span>
-                <span className="font-medium">{formatDate(trip.departure_date)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted">Seats</span>
-                <span className="font-medium">
-                  {selectedSeats.map((s) => s.seat_number).join(', ')}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted">Departure</span>
-                <span className="font-medium">
-                  {formatTime(trip.schedule?.departure_time ?? '')}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted">Onboarding at</span>
-                <span className="font-medium">{onboardingLocation}</span>
-              </div>
-            </div>
-            <div className="flex gap-3">
-              <Button
-                variant="outline"
-                className="flex-1"
-                onClick={() => router.push('/my-bookings')}
-              >
-                My Bookings
-              </Button>
-              <Button className="flex-1" onClick={() => router.push('/')}>
-                Home
-              </Button>
-            </div>
-          </div>
-        </div>
-        <Footer />
-      </div>
-    );
-  }
-
   const resolvedSchedule = trip.schedule!;
   const resolvedBus = resolvedSchedule.bus!;
   const seats = trip.seats ?? [];
@@ -254,12 +216,12 @@ export default function TripDetailPage() {
   const basePrice = parsePrice(resolvedSchedule.price);
   const onlinePrice = calculateOnlinePrice(basePrice);
   const totalAmount = Math.round(onlinePrice * selectedSeats.length * 100) / 100;
+  const fullyBooked = remaining === 0;
 
   return (
     <div className="flex flex-col min-h-screen">
       <Navbar />
 
-      {/* Breadcrumb */}
       <div className="border-b border-border bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center gap-2 text-sm text-muted">
           <button
@@ -273,17 +235,17 @@ export default function TripDetailPage() {
             {resolvedSchedule.origin} → {resolvedSchedule.destination}
           </span>
           <span>/</span>
-          <span className="text-foreground font-medium">Select Seats</span>
+          <span className="text-foreground font-medium">
+            {pageState === 'payment' ? 'PayHere Checkout' : 'Select Seats'}
+          </span>
         </div>
       </div>
 
       <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 py-8 w-full">
-        {/* Trip info header */}
         <Card className="mb-8">
           <CardBody>
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-6">
-                {/* Origin */}
                 <div>
                   <div className="text-3xl font-bold text-foreground">
                     {formatTime(resolvedSchedule.departure_time)}
@@ -294,7 +256,6 @@ export default function TripDetailPage() {
                   </div>
                 </div>
 
-                {/* Duration */}
                 <div className="flex flex-col items-center">
                   <div className="text-xs text-muted mb-1">
                     {getDurationString(resolvedSchedule.departure_time, resolvedSchedule.estimated_arrival_time)}
@@ -307,7 +268,6 @@ export default function TripDetailPage() {
                   <div className="text-[10px] text-muted mt-1">Direct</div>
                 </div>
 
-                {/* Destination */}
                 <div>
                   <div className="text-3xl font-bold text-foreground">
                     {formatTime(resolvedSchedule.estimated_arrival_time)}
@@ -319,7 +279,6 @@ export default function TripDetailPage() {
                 </div>
               </div>
 
-              {/* Meta */}
               <div className="flex flex-wrap gap-3">
                 <div className="flex items-center gap-1.5 text-sm text-muted bg-slate-50 rounded-xl px-3 py-2">
                   <Calendar className="h-4 w-4 text-primary/60" />
@@ -335,8 +294,10 @@ export default function TripDetailPage() {
                 </div>
                 <div className="flex items-center gap-1.5 text-sm bg-slate-50 rounded-xl px-3 py-2">
                   <Users className="h-4 w-4 text-primary/60" />
-                  <Badge variant={remaining === 0 ? 'danger' : remaining <= 3 ? 'warning' : 'success'}>
-                    {remaining === 0 ? 'Fully Booked' : `${remaining} seats available`}
+                  <Badge variant={fullyBooked ? 'danger' : remaining <= 3 ? 'warning' : 'success'}>
+                    {fullyBooked
+                      ? 'Fully Booked'
+                      : `${remaining} of ${MAX_ONLINE_BOOKABLE_SEATS} online seats left`}
                   </Badge>
                 </div>
               </div>
@@ -345,30 +306,32 @@ export default function TripDetailPage() {
         </Card>
 
         {pageState === 'payment' ? (
-          /* Payment form */
           <div className="flex justify-center">
-            <PaymentForm
+            <PayHereCheckout
               selectedSeats={selectedSeats}
               totalAmount={totalAmount}
-              onPay={handlePay}
+              onStartCheckout={startPayHereCheckout}
               onCancel={() => setPageState('select')}
             />
           </div>
         ) : (
-          /* Seat selection */
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Seat map */}
             <div className="lg:col-span-2">
               <Card>
                 <CardBody className="flex flex-col items-center gap-6">
-                  <div className="w-full flex items-center justify-between">
+                  <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <h2 className="font-bold text-foreground text-lg">
                       Select Your Seat(s)
                     </h2>
                     <span className="text-xs text-muted">
-                      Layout: {resolvedBus.layout_type} · {resolvedBus.total_seats} total seats · {resolvedBus.last_row_seats ?? 'N/A'} in last row
+                      Layout: {resolvedBus.layout_type} · {resolvedBus.total_seats} total seats ·
+                      max {MAX_ONLINE_BOOKABLE_SEATS} online
                     </span>
                   </div>
+
+                  <p className="w-full max-w-sm text-xs text-muted text-center -mt-2">
+                    Tap a seat to choose Male or Female for that seat.
+                  </p>
 
                   <SeatMap
                     seats={seats}
@@ -376,12 +339,12 @@ export default function TripDetailPage() {
                     layoutType={resolvedBus.layout_type}
                     lastRowSeats={resolvedBus.last_row_seats}
                     selectedIds={selectedSeats.map((s) => s.id)}
-                    onToggle={toggleSeat}
+                    selectedGenders={selectedGenders}
+                    onToggle={handleSeatClick}
                   />
 
                   <SeatLegend />
 
-                  {/* Onboarding location input */}
                   <div className="w-full max-w-sm mt-4">
                     <label className="block text-sm font-medium text-foreground mb-2">
                       <MapPin className="h-4 w-4 inline mr-1" />
@@ -421,7 +384,6 @@ export default function TripDetailPage() {
               </Card>
             </div>
 
-            {/* Booking summary sidebar */}
             <div className="lg:col-span-1">
               <div className="sticky top-20">
                 <BookingSummary
@@ -446,6 +408,14 @@ export default function TripDetailPage() {
       </main>
 
       <Footer />
+
+      {genderModalSeat && (
+        <SeatGenderModal
+          seat={genderModalSeat}
+          onSelect={confirmSeatGender}
+          onClose={() => setGenderModalSeat(null)}
+        />
+      )}
     </div>
   );
 }

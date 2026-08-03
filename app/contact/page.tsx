@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import ReCAPTCHA from 'react-google-recaptcha';
 import { Mail, Phone, Send } from 'lucide-react';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
@@ -22,7 +23,11 @@ const schema = z.object({
 
 type ContactFormValues = z.infer<typeof schema>;
 
+const RECAPTCHA_SITE_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || '';
+
 export default function ContactPage() {
+  const recaptchaRef = useRef<ReCAPTCHA>(null);
+  const [recaptchaToken, setRecaptchaToken] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -47,6 +52,16 @@ export default function ContactPage() {
     setSubmitSuccess(null);
     setSubmitError(null);
 
+    if (!RECAPTCHA_SITE_KEY) {
+      setSubmitError('reCAPTCHA is not configured.');
+      return;
+    }
+
+    if (!recaptchaToken) {
+      setSubmitError('Please complete the reCAPTCHA check.');
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       const response = await fetch('/api/contact', {
@@ -54,7 +69,10 @@ export default function ContactPage() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(values),
+        body: JSON.stringify({
+          ...values,
+          recaptchaToken,
+        }),
       });
 
       const data = (await response.json()) as { message?: string };
@@ -65,9 +83,13 @@ export default function ContactPage() {
 
       setSubmitSuccess('Your message has been sent. We will contact you soon.');
       reset();
+      setRecaptchaToken(null);
+      recaptchaRef.current?.reset();
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Failed to send message.';
       setSubmitError(message);
+      setRecaptchaToken(null);
+      recaptchaRef.current?.reset();
     } finally {
       setIsSubmitting(false);
     }
@@ -198,6 +220,22 @@ export default function ContactPage() {
                     <p className="text-xs text-red-500 mt-1">{errors.message.message}</p>
                   )}
                 </div>
+
+                {RECAPTCHA_SITE_KEY ? (
+                  <div className="pt-1">
+                    <ReCAPTCHA
+                      ref={recaptchaRef}
+                      sitekey={RECAPTCHA_SITE_KEY}
+                      onChange={(token) => setRecaptchaToken(token)}
+                      onExpired={() => setRecaptchaToken(null)}
+                      onErrored={() => setRecaptchaToken(null)}
+                    />
+                  </div>
+                ) : (
+                  <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+                    reCAPTCHA site key is missing. Set NEXT_PUBLIC_RECAPTCHA_SITE_KEY.
+                  </p>
+                )}
 
                 {submitError && (
                   <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">

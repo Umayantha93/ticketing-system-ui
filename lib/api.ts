@@ -1,5 +1,16 @@
 import axios from 'axios';
-import type { Trip, Booking, Bus, Schedule, OwnerStats, AdminStats, DestinationLocation, AdminLedgerResponse, User } from '@/types';
+import type {
+  Trip,
+  Booking,
+  Bus,
+  Schedule,
+  OwnerStats,
+  AdminStats,
+  DestinationLocation,
+  AdminLedgerResponse,
+  User,
+  PayHereCheckoutFields,
+} from '@/types';
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api';
 
@@ -73,11 +84,58 @@ export const tripApi = {
 // ─── Bookings ────────────────────────────────────────────────────────────────
 
 export const bookingApi = {
-  create: (data: { trip_id: number; seat_ids: number[]; onboarding_location?: string }) =>
-    api.post('/bookings', data),
+  create: (data: {
+    trip_id: number;
+    seats: Array<{ seat_id: number; gender: 'male' | 'female' }>;
+    onboarding_location?: string;
+  }) =>
+    api.post<{
+      message: string;
+      booking: {
+        id: number;
+        ticket_reference: string;
+        ticket_count: number;
+        total_price: number;
+        payment_status: string;
+        status: string;
+        reservation_expires_at?: string | null;
+      };
+      payment: {
+        payment_reference: string;
+        status: string;
+        gross_amount: number;
+      };
+      payhere: PayHereCheckoutFields;
+    }>('/bookings', data),
 
   myBookings: () =>
     api.get<Booking[]>('/my-bookings'),
+
+  statusByOrder: (orderId: string) =>
+    api.get<{
+      order_id: string;
+      booking_id: number;
+      ticket_reference: string;
+      status: string;
+      payment_status: string;
+      total_price: number;
+      trip?: Trip;
+      seats?: Booking['seats'];
+      onboarding_location?: string;
+    }>(`/bookings/by-order/${encodeURIComponent(orderId)}`),
+
+  syncPayHere: (orderId: string) =>
+    api.post<{
+      message: string;
+      order_id: string;
+      booking_id: number;
+      ticket_reference: string;
+      status: string;
+      payment_status: string;
+    }>('/bookings/sync-payhere', { order_id: orderId }),
+
+  cancelPending: (orderId: string) =>
+    api.post('/bookings/cancel-pending', { order_id: orderId }),
 };
 
 // ─── Bus Owner ───────────────────────────────────────────────────────────────

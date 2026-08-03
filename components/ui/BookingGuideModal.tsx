@@ -10,13 +10,13 @@ const guideSeats: TripSeat[] = [
   { id: 1, trip_id: 0, seat_number: 'A1', status: 'available' },
   { id: 2, trip_id: 0, seat_number: 'A2', status: 'available' },
   { id: 3, trip_id: 0, seat_number: 'A3', status: 'available' },
-  { id: 4, trip_id: 0, seat_number: 'A4', status: 'booked' },
+  { id: 4, trip_id: 0, seat_number: 'A4', status: 'booked', passenger_gender: 'male' },
   { id: 5, trip_id: 0, seat_number: 'B1', status: 'available' },
-  { id: 6, trip_id: 0, seat_number: 'B2', status: 'booked' },
+  { id: 6, trip_id: 0, seat_number: 'B2', status: 'booked', passenger_gender: 'female' },
   { id: 7, trip_id: 0, seat_number: 'B3', status: 'available' },
   { id: 8, trip_id: 0, seat_number: 'B4', status: 'available' },
   { id: 9, trip_id: 0, seat_number: 'C1', status: 'available' },
-  { id: 10, trip_id: 0, seat_number: 'C2', status: 'reserved' },
+  { id: 10, trip_id: 0, seat_number: 'C2', status: 'reserved', passenger_gender: 'male' },
   { id: 11, trip_id: 0, seat_number: 'C3', status: 'available' },
   { id: 12, trip_id: 0, seat_number: 'C4', status: 'available' },
 ];
@@ -141,6 +141,7 @@ export default function BookingGuideModal({
                   totalSeats={12}
                   layoutType="2x2"
                   selectedIds={demoSelectedSeatIds}
+                  selectedGenders={{ [demoSelectedSeatIds[0] ?? 1]: 'male' }}
                   onToggle={() => {
                     // Demo-only map in guide modal.
                   }}

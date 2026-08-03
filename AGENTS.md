@@ -27,8 +27,8 @@ This is the **Next.js 16 / React 19** frontend for BookKara bus ticket booking. 
 
 ## Product quirks (do not “fix” casually)
 
-- Payment card UI does **not** send card data to the API; booking creates a paid booking server-side.
-- Confirmation screen may show a client-generated `TKT-…` reference; canonical reference is on `/ticket` from the API.
+- Payment card UI does **not** collect cards — redirect to PayHere Checkout with server hash.
+- Return page polls booking status; confirmation reference comes from the API.
 - Admin nav may link to `/admin/bookings` and `/admin/users` without pages yet — APIs exist on the backend.
 - Dashboards may fall back to mock stats if the API fails — preserve graceful degradation unless asked to remove it.
 

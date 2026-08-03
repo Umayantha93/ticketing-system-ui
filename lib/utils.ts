@@ -5,6 +5,9 @@ import { format, parseISO } from 'date-fns';
 export const SERVICE_CHARGE_RATE = 0.20;
 export const OTHER_CHARGE_RATE = 0.06;
 
+/** Maximum seats that can be booked online per trip (not a % of bus size). */
+export const MAX_ONLINE_BOOKABLE_SEATS = 10;
+
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
@@ -54,21 +57,20 @@ export function calculateOnlinePrice(basePrice: number): number {
   return Math.round((base + serviceCharge + otherCharge) * 100) / 100;
 }
 
-export function calculateMaxBookableSeats(totalSeats: number): number {
-  return Math.floor(totalSeats * 0.7);
+export function calculateMaxBookableSeats(_totalSeats?: number): number {
+  return MAX_ONLINE_BOOKABLE_SEATS;
 }
 
 export function getBookedSeatsCount(seats: { status: string }[]): number {
-  return seats.filter(s => s.status !== 'available').length;
+  return seats.filter((s) => s.status !== 'available').length;
 }
 
 export function getRemainingBookableSeats(
-  totalSeats: number,
+  _totalSeats: number,
   seats: { status: string }[]
 ): number {
-  const maxBookable = calculateMaxBookableSeats(totalSeats);
   const alreadyBooked = getBookedSeatsCount(seats);
-  return Math.max(0, maxBookable - alreadyBooked);
+  return Math.max(0, MAX_ONLINE_BOOKABLE_SEATS - alreadyBooked);
 }
 
 export function getSeatRow(seatNumber: string): string {

@@ -9,7 +9,8 @@ alwaysApply: false
 - Add or change Laravel calls in `lib/api.ts` namespaces — do not scatter raw Axios/fetch to the API.
 - Base URL: `NEXT_PUBLIC_API_URL` (fallback `http://localhost:8000/api`).
 - Token key: `localStorage.auth_token`; user: `auth_user`.
-- Booking body: `{ trip_id, seat_ids, onboarding_location }` — no card payload.
+- Booking body: `{ trip_id, seat_ids, onboarding_location }` — creates a **pending** PayHere checkout (no card payload).
 - Ticket fetch uses **booking id** query/path.
+- After PayHere, poll `bookingApi.statusByOrder(orderId)` on `/payment/return`.
 - Pricing helpers in `lib/utils.ts` must stay at 20% + 6%; update Laravel constants in the same change set when rates change.
 - Contact email uses Next `app/api/contact`, not the Laravel API.
