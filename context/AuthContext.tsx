@@ -31,6 +31,24 @@ interface RegisterData {
   password_confirmation: string;
 }
 
+/** Keep client auth user complete — especially `role` after register. */
+function normalizeUser(user: Partial<User> & Pick<User, 'email'>): User {
+  return {
+    id: user.id ?? 0,
+    name: user.name ?? user.email.split('@')[0],
+    email: user.email,
+    phone_number: user.phone_number ?? null,
+    service_name: user.service_name,
+    bank_name: user.bank_name,
+    bank_branch: user.bank_branch,
+    bank_account_name: user.bank_account_name,
+    bank_account_number: user.bank_account_number,
+    google_id: user.google_id,
+    // Registration creates passengers; never leave role undefined in UI state.
+    role: user.role ?? 'passenger',
+  };
+}
+
 const initialState: AuthState = {
   user: null,
   token: null,
@@ -69,7 +87,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const userStr = localStorage.getItem('auth_user');
     if (token && userStr) {
       try {
-        const user: User = JSON.parse(userStr);
+        const parsed = JSON.parse(userStr) as Partial<User> & Pick<User, 'email'>;
+        const user = normalizeUser(parsed);
+        localStorage.setItem('auth_user', JSON.stringify(user));
         dispatch({ type: 'LOGIN', user, token });
       } catch {
         localStorage.removeItem('auth_token');
@@ -84,21 +104,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const login = useCallback(async (email: string, password: string): Promise<User> => {
     const res = await authApi.login({ email, password });
     const { token } = res.data;
-
-    // Decode user from response or fetch from /user endpoint
-    // For now, parse from token or use returned data
-    // The backend returns token + optional user info
-    // We'll store what we get and supplement with register data
     const rawUser = (res.data as { token: string; user?: User }).user;
 
-    // If backend doesn't return full user, create minimal object
-    const user: User = rawUser ?? {
-      id: 0,
-      name: email.split('@')[0],
-      email,
-      phone_number: '',
-      role: 'passenger',
-    };
+    const user = normalizeUser(
+      rawUser ?? {
+        email,
+        name: email.split('@')[0],
+        phone_number: '',
+        role: 'passenger',
+      }
+    );
 
     localStorage.setItem('auth_token', token);
     localStorage.setItem('auth_user', JSON.stringify(user));
@@ -108,7 +123,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const register = useCallback(async (data: RegisterData): Promise<void> => {
     const res = await authApi.register(data);
-    const { token, user } = res.data as { token: string; user: User };
+    const { token, user: rawUser } = res.data as { token: string; user?: User };
+    const user = normalizeUser(
+      rawUser ?? {
+        email: data.email,
+        name: data.name,
+        phone_number: data.phone_number,
+        role: 'passenger',
+      }
+    );
     localStorage.setItem('auth_token', token);
     localStorage.setItem('auth_user', JSON.stringify(user));
     dispatch({ type: 'LOGIN', user, token });
@@ -116,7 +139,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signInWithGoogle = useCallback(async (idToken: string): Promise<User> => {
     const res = await authApi.googleSignIn(idToken);
-    const { token, user } = res.data as { token: string; user: User };
+    const { token, user: rawUser } = res.data as { token: string; user: User };
+    const user = normalizeUser(rawUser);
     localStorage.setItem('auth_token', token);
     localStorage.setItem('auth_user', JSON.stringify(user));
     dispatch({ type: 'LOGIN', user, token });
