@@ -11,7 +11,7 @@ import { useAuth } from '@/context/AuthContext';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import BrandLogo from '@/components/layout/BrandLogo';
-import { Mail, Lock, User, Phone, AlertCircle } from 'lucide-react';
+import { Mail, Lock, User, Phone } from 'lucide-react';
 
 const schema = z
   .object({
@@ -118,8 +118,8 @@ export default function RegisterPage() {
             Register as a passenger and start booking with Bookකරා.
           </p>
 
-          <div className="mb-5 space-y-3">
-            {hasGoogleClient ? (
+          {hasGoogleClient && (
+            <div className="mb-5 space-y-3">
               <GoogleLogin
                 onSuccess={onGoogleSuccess}
                 onError={() => toast.error('Google sign in failed. Please try again.')}
@@ -128,24 +128,12 @@ export default function RegisterPage() {
                 size="large"
                 width="100%"
               />
-            ) : (
-              <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-                <div className="flex items-start gap-2">
-                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-                  <div>
-                    <div className="font-semibold">Google sign-in is ready to use</div>
-                    <div className="text-xs mt-1 text-amber-800">
-                      Add <span className="font-mono">NEXT_PUBLIC_GOOGLE_CLIENT_ID</span> to the UI env file to display the Google button.
-                    </div>
-                  </div>
-                </div>
+              <div className="relative text-center text-xs text-muted">
+                <span className="bg-white px-3 relative z-10">or continue with email</span>
+                <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2 border-t border-border" />
               </div>
-            )}
-            <div className="relative text-center text-xs text-muted">
-              <span className="bg-white px-3 relative z-10">or continue with email</span>
-              <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2 border-t border-border" />
             </div>
-          </div>
+          )}
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <Input
