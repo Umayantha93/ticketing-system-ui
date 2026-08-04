@@ -147,25 +147,6 @@ function LoginContent() {
               Register here
             </Link>
           </p>
-
-          {/* Demo credentials */}
-          <div className="mt-6 border border-border rounded-xl p-4 bg-slate-50">
-            <p className="text-xs font-semibold text-muted mb-2">Demo Credentials</p>
-            <div className="space-y-1 text-xs text-muted">
-              <p>
-                <span className="font-medium text-foreground">Passenger:</span>{' '}
-                passenger@bookkara.com / password123
-              </p>
-              <p>
-                <span className="font-medium text-foreground">Bus Owner:</span>{' '}
-                owner@bookkara.com / password123
-              </p>
-              <p>
-                <span className="font-medium text-foreground">Admin:</span>{' '}
-                admin@bookkara.com / password123
-              </p>
-            </div>
-          </div>
         </div>
       </div>
     </div>
